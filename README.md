@@ -2,7 +2,7 @@
 
 # librus-shell
 
-Live: https://librus.app/ · https://doutrina.org/ · https://centro.doutrina.org/ · Brand: [brand-kit/](brand-kit/README.md) (SHKLR brand kit, final 19 Nov 2026).
+Live: https://librus.app/ · https://doutrina.org/ · https://centro.doutrina.org/ · Brand: [brand-kit/](brand-kit/README.md) (SHKLR brand kit, rev 4, 22 Nov 2026).
 
 **Build step 3 of 4** · Multi-flavor reader SPA (maintainers & volunteers)
 

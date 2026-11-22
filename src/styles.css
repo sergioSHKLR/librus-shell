@@ -1,10 +1,4 @@
-@font-face {
-  font-family: "SHKLR Mono Narrow";
-  src: url("/fonts/SHKLRMonoNarrow[wght].woff2") format("woff2");
-  font-weight: 200 800;
-  font-style: normal;
-  font-display: swap;
-}
+@font-face { font-family: "Martian Mono"; src: url("/fonts/MartianMono-Condensed[wght].woff2") format("woff2"); font-weight: 100 800; font-style: normal; font-display: swap; }
 /*
   librus-shell — light/dark, 4 panes → 1.
   Classes for state only: .on .overlay
@@ -22,7 +16,9 @@
   --find-w: 300px;
   --notes-w: 460px;
   /* UI chrome — Quicksand pairs with Lucide’s rounded geometry */
-  --sans: "SHKLR Mono Narrow", "Monaspace Neon", ui-monospace, monospace;
+  --font-brand: "Martian Mono", ui-monospace, monospace;
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --sans: var(--font-ui);
   /* Reading body only — system faces, never Quicksand */
   --book-serif: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino,
     "Times New Roman", Times, serif;
@@ -481,6 +477,7 @@ body[data-view="library"] #settings [data-reader-only] {
 
 #library > header h1 {
   margin: 0;
+  font-family: var(--font-brand);
   font-size: 1.35rem;
   letter-spacing: 0.1em;
   line-height: 1.2;
