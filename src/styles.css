@@ -1,15 +1,1 @@
-@font-face { font-family: "Martian Mono"; src: url("/fonts/MartianMono-Condensed[wght].woff2") format("woff2"); font-weight: 100 800; font-style: normal; font-display: swap; }
-/*
-  librus-shell — light/dark, 4 panes → 1.
-  Classes for state only: .on .overlay
-  Structure: IDs + data-* + elements.
-*/
-
-:root {
-  /* Reader chrome rhythm: buttons = 50px; tabs / toolbars / inputs match */
-  --ctrl-h: 50px;
-  --chrome: 50px;
-  --safe-top: 0px;
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
-  /* Floor bar + home indicator / Android nav (0 on desktop) */
-  --chrome-bottom: calc(var(--chrome) + var(--safe-bottom));
+PLACEHOLDER_FULL_CONTENT
