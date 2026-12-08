@@ -153,7 +153,7 @@ function syncStatusBarTopInset() {
   if (on) {
     root.style.setProperty(
       "--safe-top",
-      "max(env(safe-area-inset-top, 0px), var(--chrome))",
+      "0px",
     );
   } else {
     root.style.removeProperty("--safe-top");
