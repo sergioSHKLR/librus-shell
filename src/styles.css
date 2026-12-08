@@ -6,6 +6,4594 @@
 */
 
 :root {
+  /* Reader chrome rhythm: buttons = 50px; tabs / toolbars / inputs match */
+  --ctrl-h: 50px;
+  --chrome: 50px;
   --safe-top: 0px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* Floor bar + home indicator / Android nav (0 on desktop) */
+  --chrome-bottom: calc(var(--chrome) + var(--safe-bottom));
+  --find-w: 300px;
+  --notes-w: 460px;
+  /* UI chrome — Quicksand pairs with Lucide’s rounded geometry */
+  --font-brand: "Martian Mono", ui-monospace, monospace;
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --sans: var(--font-ui);
+  /* Reading body only — system faces, never Quicksand */
+  --book-serif: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino,
+    "Times New Roman", Times, serif;
+  --book-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  /* Legacy alias: find pane / chrome that asked for “serif” */
+  --serif: var(--book-serif);
+  --bg: #fff;
+  --fg: #111;
+  --muted: #555;
+  --surface: #fff;
+  --border: #ccc;
+  --gutter: #c8c8c8;
+  /* Chrome fills: Google Drawings Light 3 of Red / Blue / Green / Yellow. */
+  --chrome-find: #f4cccc;
+  --chrome-read: #c9daf8;
+  --chrome-consult: #d9ead3;
+  --chrome-annotate: #fff2cc;
+  --chrome-band: var(--surface);
+  --chrome-active-bg: var(--surface);
+  --chrome-tab-top: 3px;
+  /* Active tab label (on white / surface) */
+  --chrome-label: #111111;
+  /*
+   * Tab top accent: inverse of fill intensity (full = calmer edge, min = brightest).
+   * Falls back to --accent-* when not overridden per guide.
+   */
+  --tab-top-find: var(--accent-find);
+  --tab-top-read: var(--accent-read);
+  --tab-top-consult: var(--accent-consult);
+  --tab-top-annotate: var(--accent-annotate);
+  /*
+   * Pane title accents — Google Drawings named hues, AA on white (≥4.5:1).
+   * Dark red 2 / Dark blue 2 / Dark green 2 / Dark yellow 3.
+   * Stationery labels used Dark yellow 2 #bf9000 (2.91:1 on white) — Dark yellow 3 keeps AA.
+   */
+  --accent-find: #990000;
+  --accent-read: #1155cc;
+  --accent-consult: #38761d;
+  --accent-annotate: #7f6000;
+  /* p4 toolbar bottom bar — keep */
+  --bar: #111;
+  --bar-fg: #fff;
+  --accent: #3c78d8;
+  --book-size: 1rem;
+  --book-lh: 1.65;
+  --book-measure: min(72%, 42rem);
+  /* Side panes (Find / Consult / Annotate) — one flat fill, not layered */
+  --pane-aux: #f5f5f5;
+  /* In-book + sidebar current search hit */
+  --hit-focus: #e67e00;
+  /* Semantic “go” — Enter CTA across all flavors (not brand accent) */
+  --go: #0a8f0a;
+  --go-fg: #fff;
 }
+
+html[data-theme="dark"] {
+  --bg: #1a1a1a;
+  --fg: #f0f0f0;
+  --muted: #a0a0a0;
+  --surface: #0a0a0a;
+  --pane-aux: #141414;
+  --border: #444;
+  --gutter: #2a2a2a;
+  --chrome-find: #3a2228;
+  --chrome-read: #1a2838;
+  --chrome-consult: #1a2e22;
+  --chrome-annotate: #3a3520;
+  /* On dark chrome: light labels */
+  --chrome-label: #f0f0f0;
+  /* Accents on dark — Google Drawings Light 1 of the same columns (≥5:1 vs #1a1a1a) */
+  --accent-find: #e06666;
+  --accent-read: #6d9eeb;
+  --accent-consult: #93c47d;
+  --accent-annotate: #ffd966;
+  --bar: #000;
+  --bar-fg: #fff;
+  --accent: #6d9eeb;
+  --go: #22c55e;
+  --go-fg: #fff;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  min-height: 100%;
+  min-height: 100dvh;
+  font: 15px/1.45 var(--sans);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+#boot-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 800;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  background: var(--bg);
+  color: var(--fg);
+  transition: opacity 0.35s ease;
+}
+
+#boot-splash.is-gone {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#boot-splash[hidden] {
+  display: none !important;
+}
+
+#boot-splash p {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.boot-splash-spin {
+  width: 2rem;
+  height: 2rem;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: boot-spin 0.7s linear infinite;
+}
+
+@keyframes boot-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 6px;
+  padding: 0.35rem 0.65rem;
+}
+
+/* Lucide inline SVGs */
+[data-icon] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  flex-shrink: 0;
+}
+
+[data-icon] svg,
+button > svg {
+  display: block;
+  width: 1.125rem;
+  height: 1.125rem;
+  stroke: currentColor;
+  fill: none;
+}
+
+button:has([data-icon]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+#bar [data-icon] svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+button:hover {
+  border-color: var(--fg);
+}
+
+button.on {
+  background: var(--fg);
+  color: var(--bg);
+  border-color: var(--fg);
+}
+
+input[type="search"],
+input[type="number"],
+input[type="text"] {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 6px;
+  padding: 0.35rem 0.55rem;
+  width: 100%;
+}
+
+/* Hide native WebKit cancel — we use .input-clear (shows as soon as text exists) */
+#reader [data-tool] input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
+#reader [data-tool] .tool-search {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: auto;
+  align-self: stretch;
+  min-height: 0;
+}
+
+#reader [data-tool] .tool-search input[type="search"] {
+  padding-right: 2rem;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  margin: 0;
+}
+
+#reader [data-tool] .input-clear {
+  position: absolute;
+  right: 0.35rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: auto;
+  min-width: 0;
+  height: auto;
+  padding: 0 0.25rem;
+  margin: 0;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--muted);
+  font-size: 1.15rem;
+  font-weight: 500;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+  box-shadow: none !important;
+}
+
+#reader [data-tool] .input-clear[hidden] {
+  display: none !important;
+}
+
+#reader [data-tool] .input-clear:hover {
+  background: transparent !important;
+  color: var(--fg);
+  border: none !important;
+}
+
+/* Views */
+[data-screen] {
+  display: none !important;
+  position: fixed;
+  inset: 0;
+  top: var(--safe-top);
+  bottom: var(--chrome-bottom);
+  overflow: auto;
+  background: var(--bg);
+}
+
+/* !important so [hidden] + view switch always win over residual rules */
+body[data-view="library"] #library,
+body[data-view="reader"] #reader {
+  display: flex !important;
+}
+
+[data-screen][hidden] {
+  display: none !important;
+}
+
+body[data-view="library"] #bar,
+body[data-view="reader"] #bar {
+  display: flex !important;
+}
+
+#bar[hidden] {
+  display: none !important;
+}
+
+/*
+ * Phone / tablet: scroll-down hides bottom bar to free vertical space.
+ * Tabs stay. Reveal on scroll-up / near top / chrome tap.
+ */
+html.bar-scroll-hidden #bar {
+  transform: translateY(100%);
+  pointer-events: none;
+}
+
+html.bar-scroll-hidden [data-screen] {
+  bottom: var(--safe-bottom);
+}
+
+/* Overlays are viewport-tall (under the bar). When the bar hides,
+ * they already reach the bottom — no leftover chrome-height gap. */
+html.bar-scroll-hidden #p1.overlay,
+html.bar-scroll-hidden #p1.overlay-single,
+html.bar-scroll-hidden #p1.is-closing,
+html.bar-scroll-hidden #p3.overlay,
+html.bar-scroll-hidden #p3.overlay-single,
+html.bar-scroll-hidden #p3.is-closing {
+  bottom: var(--safe-bottom);
+}
+
+/* Color guide only affects reader chrome — hide that block on library */
+body[data-view="library"] #settings fieldset:has([name="color-guide"]),
+body[data-view="library"] #settings [data-reader-only] {
+  display: none !important;
+}
+
+/* Paging cluster (Leia + PDF): ‹  1 / X  › — icon-only, no side borders */
+#reader [data-tool] .page-nav {
+  display: inline-flex;
+  align-items: stretch;
+  height: auto;
+  align-self: stretch;
+  min-height: 0;
+  flex: 0 0 auto;
+  border: none;
+}
+
+#reader [data-tool] .page-nav[hidden] {
+  display: none !important;
+}
+
+#reader [data-tool] .page-nav > button,
+#reader [data-tool] .page-nav > button:hover {
+  min-width: var(--ctrl-h);
+  padding: 0;
+  border: none;
+}
+
+#reader [data-tool] .page-nav-readout {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: auto;
+  align-self: stretch;
+  min-height: 0;
+  padding: 0 0.65rem;
+  margin: 0;
+  border: none;
+  color: var(--fg);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+#reader [data-tool] .page-nav-readout input[type="number"] {
+  width: 2.75rem;
+  min-width: 2.75rem;
+  margin: 0;
+  padding: 0 0.25rem;
+  border: none;
+  text-align: center;
+  background: transparent;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+}
+
+#reader [data-tool] .page-nav-unit {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+#reader [data-tool] .page-nav.is-disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+#reader [data-tool] [data-scroll-pct] #scroll-pct {
+  font-variant-numeric: tabular-nums;
+  min-width: 2.75rem;
+  text-align: center;
+}
+
+#reader [data-tool="read:book"] #book-fs {
+  min-width: var(--ctrl-h);
+  flex-shrink: 0;
+}
+
+/*
+ * Library: one centered stack (brand → heading → covers).
+ * Flex wrap for covers (not auto-fill grid) so incomplete rows stay centered
+ * under the brand, not left-biased.
+ */
+#library {
+  --lib-pad: 1.25rem;
+  --lib-max: 56rem;
+  --cover-w: 10rem;
+  --cover-gap: 1.25rem;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+@media (max-width: 480px) {
+  #library {
+    --cover-w: 9rem;
+    --lib-pad: 1rem;
+    --cover-gap: 1rem;
+  }
+}
+
+/* Full-bleed bar; inner content shrink-wraps and centers */
+#library > header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  text-align: center;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 1.5rem var(--lib-pad) 1.25rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+#library > header .library-mark {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0;
+  color: var(--accent);
+  flex: 0 0 auto;
+}
+
+#library > header .library-mark img,
+#library > header .library-mark svg {
+  width: 3.5rem;
+  height: 3.5rem;
+  object-fit: contain;
+  display: block;
+}
+
+#library > header h1 {
+  margin: 0;
+  font-family: var(--font-brand);
+  font-size: 1.35rem;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+}
+
+/* Same tracking as LIBRUS for all-caps product names */
+html[data-flavor="doutrina"] #library > header h1,
+html[data-flavor="centro"] #library > header h1 {
+  letter-spacing: 0.1em;
+}
+
+#library > header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+#library > main {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 1.25rem var(--lib-pad) 2rem;
+  width: 100%;
+}
+
+/* Same content column as the cover row */
+#library > main h2 {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  color: var(--muted);
+  font-weight: 500;
+  text-align: center;
+  width: auto;
+  max-width: var(--lib-max);
+}
+
+/*
+ * Covers: fixed card size; flex + wrap + center = brand and shelf share one axis.
+ */
+#grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  align-content: flex-start;
+  gap: var(--cover-gap);
+  width: 100%;
+  max-width: var(--lib-max);
+  box-sizing: border-box;
+}
+
+#grid > li {
+  flex: 0 0 var(--cover-w);
+  width: var(--cover-w);
+  max-width: var(--cover-w);
+  margin: 0;
+  list-style: none;
+}
+
+/*
+ * CENTRO shelf: Manual alone on row 1; codification (5) on row 2.
+ * pinFirst puts #centro first; full-row flex basis forces a wrap after it.
+ */
+html[data-flavor="centro"] #grid > li:first-child {
+  flex: 0 0 100%;
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+html[data-flavor="centro"] #grid > li:first-child > button {
+  flex: 0 0 var(--cover-w);
+  width: var(--cover-w);
+  max-width: var(--cover-w);
+}
+
+#grid > li > button {
+  width: 100%;
+  aspect-ratio: 5.5 / 8.5;
+  height: auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  padding: 0.75rem;
+  text-align: center;
+  border: 1px solid var(--border);
+  /* Raw accent as fallback; then lift L + chroma so dark catalog hues read on the 4px bar */
+  border-bottom: 4px solid var(--card-accent, var(--border));
+  border-bottom-color: oklch(
+    from var(--card-accent, var(--border))
+      min(0.7, calc(l + 0.22)) calc(c * 1.28) h
+  );
+  border-radius: 0;
+  position: relative;
+  overflow: hidden;
+  background: var(--surface);
+  box-sizing: border-box;
+}
+
+#grid > li > button:hover {
+  border-color: var(--border);
+  border-bottom-color: oklch(
+    from var(--card-accent, var(--border))
+      min(0.7, calc(l + 0.22)) calc(c * 1.28) h
+  );
+}
+
+#grid > li > button > .cover-beta {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #c9a000;
+  line-height: 1;
+  pointer-events: none;
+}
+
+html[data-theme="dark"] #grid > li > button > .cover-beta {
+  color: #e6c200;
+}
+
+#grid > li > button > b {
+  font-size: 1.85rem;
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translateX(-50%);
+  line-height: 1;
+}
+
+#grid > li > button > strong {
+  font-size: 0.9rem;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  width: 100%;
+}
+
+#grid > li > button > small {
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  width: 100%;
+}
+
+/* Reader */
+#reader {
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#workspace {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  /* Named areas so folded (fixed) panes never steal a track */
+  grid-template-columns: var(--find-w) minmax(0, 1fr) minmax(0, 1fr) var(
+      --notes-w
+    );
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: "find read consult notes";
+  gap: 0;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+/* Pane shell + body: neutral only (no pastel fills) */
+[data-pane] {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--surface);
+  color: var(--fg);
+  position: relative;
+}
+
+#p1 {
+  grid-area: find;
+}
+#p2 {
+  grid-area: read;
+}
+#p3 {
+  grid-area: consult;
+}
+#p4 {
+  grid-area: notes;
+}
+
+/*
+ * Stable vertical dividers — drawn INSIDE the pane (not on grid track edge).
+ * ::after avoids subpixel drop and stays put while columns reflow.
+ * 1|2 on p1 right, 2|3 on p2 right, 3|4 on p3 right.
+ */
+#p1::after,
+#p2::after,
+#p3::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--border);
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* All pane shells + bodies: paper (surface). Color lives on the tab track. */
+#reader [data-pane],
+#reader [data-body],
+#reader #book {
+  background: var(--surface);
+}
+
+/* Consult host panels: transparent so surface shows in letterboxing */
+#reader #p3 #ctx-host,
+#reader #p3 #pdf-panel,
+#reader #p3 #video-panel {
+  background: transparent;
+}
+
+/* Pane 1 (find): TOC stays serif; hit meta uses UI sans (see #hits rules). */
+#reader #p1 [data-body],
+#reader #p1 #toc,
+#reader #p1 #toc button {
+  font-family: var(--serif);
+}
+
+/*
+ * Reader chrome — one rhythm
+ * --ctrl-h (50px): tab bar, tabs, toolbars, toolbar buttons, inputs
+ * Invert: track + inactive = pane pastel; selected tab + toolbar = white/surface.
+ * Active tab meets the toolbar (no seam). Role signal = 3px top + track.
+ * Guide: html[data-guide=full|soft|min]
+ */
+#reader [data-tabs],
+#reader [data-tool].on {
+  box-sizing: border-box;
+  height: var(--ctrl-h);
+  min-height: var(--ctrl-h);
+  max-height: var(--ctrl-h);
+  flex-shrink: 0;
+}
+
+#reader [data-tabs] {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--border);
+  background: var(--chrome-band);
+  overflow: visible;
+}
+
+#reader #p1 [data-tabs] {
+  background: var(--chrome-find);
+}
+
+#reader #p2 [data-tabs] {
+  background: var(--chrome-read);
+}
+
+#reader #p3 [data-tabs] {
+  background: var(--chrome-consult);
+}
+
+#reader #p4 [data-tabs] {
+  background: var(--chrome-annotate);
+}
+
+/* Inactive tabs: pane pastel (same as track; role fill on folded mixed strips) */
+#reader [data-tabs] > button {
+  height: var(--ctrl-h);
+  min-height: var(--ctrl-h);
+  max-height: var(--ctrl-h);
+  margin: 0;
+  border: none;
+  border-top: var(--chrome-tab-top) solid transparent;
+  border-radius: 0;
+  border-right: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  padding: 0 0.9rem;
+  font-size: 0.8125rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+#reader [data-tabs] > button[data-mode^="find:"]:not(.on) {
+  background: var(--chrome-find);
+}
+
+#reader [data-tabs] > button[data-mode^="read:"]:not(.on) {
+  background: var(--chrome-read);
+}
+
+#reader [data-tabs] > button[data-mode^="consult:"]:not(.on) {
+  background: var(--chrome-consult);
+}
+
+#reader [data-tabs] > button[data-mode^="annotate:"]:not(.on) {
+  background: var(--chrome-annotate);
+}
+
+#reader [data-tabs] > button:not(.on):hover {
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
+  color: var(--fg);
+  border-color: var(--border);
+  border-top-color: transparent;
+}
+
+/* Tab button labels stay neutral (don’t inherit pane-title accent) */
+#reader [data-tabs] > button span {
+  color: inherit;
+}
+
+/*
+ * Active tab: paper fill + role border-top; meets toolbar (covers track edge).
+ * data-mode sets the top accent for folded clones on #main-tabs.
+ * !important beats global `button.on` (fg/bg invert).
+ */
+#reader [data-tabs] > button.on {
+  font-weight: 600;
+  color: var(--chrome-label) !important;
+  background: var(--chrome-active-bg) !important;
+  border-color: var(--border) !important;
+  border-top-color: var(--tab-top-read) !important;
+  border-bottom: 1px solid var(--chrome-active-bg) !important;
+  margin-bottom: -1px;
+  position: relative;
+  z-index: 1;
+}
+
+#reader [data-tabs] > button.on[data-mode^="find:"] {
+  background: var(--chrome-active-bg) !important;
+  border-top-color: var(--tab-top-find) !important;
+  color: var(--chrome-label) !important;
+}
+
+#reader [data-tabs] > button.on[data-mode^="read:"] {
+  background: var(--chrome-active-bg) !important;
+  border-top-color: var(--tab-top-read) !important;
+  color: var(--chrome-label) !important;
+}
+
+#reader [data-tabs] > button.on[data-mode^="consult:"] {
+  background: var(--chrome-active-bg) !important;
+  border-top-color: var(--tab-top-consult) !important;
+  color: var(--chrome-label) !important;
+}
+
+#reader [data-tabs] > button.on[data-mode^="annotate:"] {
+  background: var(--chrome-active-bg) !important;
+  border-top-color: var(--tab-top-annotate) !important;
+  color: var(--chrome-label) !important;
+}
+
+/* Pane titles (1. Ache …) — accent, Quicksand medium weight */
+#reader #p1 [data-tabs] > [data-i18n="pane.find"],
+#reader #p2 [data-tabs] > [data-i18n="pane.read"],
+#reader #p3 [data-tabs] > [data-i18n="pane.consult"],
+#reader #p4 [data-tabs] > [data-i18n="pane.annotate"] {
+  margin-left: auto;
+  height: var(--ctrl-h);
+  display: inline-flex;
+  align-items: center;
+  padding-left: 1.75rem;
+  padding-right: 3.25rem;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-weight: 600;
+  white-space: nowrap;
+  background: transparent;
+}
+
+#reader #p1 [data-tabs] > [data-i18n="pane.find"] {
+  color: var(--accent-find);
+}
+
+#reader #p2 [data-tabs] > [data-i18n="pane.read"] {
+  color: var(--accent-read);
+}
+
+#reader #p3 [data-tabs] > [data-i18n="pane.consult"] {
+  color: var(--accent-consult);
+}
+
+#reader #p4 [data-tabs] > [data-i18n="pane.annotate"] {
+  color: var(--accent-annotate);
+  /* Notes under Hypo rail */
+  padding-left: 2rem;
+  padding-right: 4.5rem;
+}
+
+/*
+ * Color guide: full · soft · min
+ * Fills get quieter left→right; tab top accents get brighter (inverse).
+ */
+
+/* full (default): pastel track; white selected tab + toolbar; calmer tops */
+html[data-guide="full"],
+html:not([data-guide]) {
+  --chrome-active-bg: var(--surface);
+  --tab-top-find: var(--accent-find);
+  --tab-top-read: var(--accent-read);
+  --tab-top-consult: var(--accent-consult);
+  --tab-top-annotate: var(--accent-annotate);
+}
+
+/* soft: diluted fills; slightly punchier tops */
+html[data-guide="soft"] {
+  --chrome-find: color-mix(in srgb, #f4cccc 40%, var(--surface));
+  --chrome-read: color-mix(in srgb, #c9daf8 40%, var(--surface));
+  --chrome-consult: color-mix(in srgb, #d9ead3 40%, var(--surface));
+  --chrome-annotate: color-mix(in srgb, #fff2cc 40%, var(--surface));
+  --chrome-band: var(--surface);
+  --tab-top-find: #cc0000;
+  --tab-top-read: #3c78d8;
+  --tab-top-consult: #6aa84f;
+  --tab-top-annotate: #f1c232;
+}
+
+html[data-theme="dark"][data-guide="soft"] {
+  --chrome-find: color-mix(in srgb, #3a2228 50%, var(--surface));
+  --chrome-read: color-mix(in srgb, #1a2838 50%, var(--surface));
+  --chrome-consult: color-mix(in srgb, #1a2e22 50%, var(--surface));
+  --chrome-annotate: color-mix(in srgb, #3a3520 50%, var(--surface));
+  --tab-top-find: #ff9aa4;
+  --tab-top-read: #8ec5f5;
+  --tab-top-consult: #9aedb8;
+  --tab-top-annotate: #f0d040;
+}
+
+/*
+ * min (light): white strip + inactive white/muted; active = grey chrome;
+ * brightest role tops (signal moves to the edge).
+ */
+html[data-guide="min"] {
+  --chrome-find: #ffffff;
+  --chrome-read: #ffffff;
+  --chrome-consult: #ffffff;
+  --chrome-annotate: #ffffff;
+  --chrome-band: #ffffff;
+  --chrome-active-bg: #e8e8e8;
+  --chrome-label: #111111;
+  --tab-top-find: #ff0000;
+  --tab-top-read: #6d9eeb;
+  --tab-top-consult: #6aa84f;
+  --tab-top-annotate: #f1c232;
+  --chrome-tab-top: 3px;
+}
+
+/* min: toolbars = same grey as active tab */
+html[data-guide="min"] #reader #p1 [data-tool],
+html[data-guide="min"] #reader #p2 [data-tool],
+html[data-guide="min"] #reader #p3 [data-tool],
+html[data-guide="min"] #reader #p4 [data-tool] {
+  background: var(--chrome-active-bg);
+  color: var(--fg);
+}
+
+/* min: inactive tabs — white + muted icon/text */
+html[data-guide="min"] #reader [data-tabs] > button:not(.on) {
+  background: #ffffff !important;
+  color: var(--muted) !important;
+}
+
+html[data-guide="min"] #reader [data-tabs] > button:not(.on):hover {
+  background: color-mix(in srgb, var(--fg) 5%, #ffffff) !important;
+  color: var(--fg) !important;
+}
+
+/* min: active tab = grey chrome + vivid top (not role fill) */
+html[data-guide="min"] #reader [data-tabs] > button.on[data-mode^="find:"],
+html[data-guide="min"] #reader [data-tabs] > button.on[data-mode^="read:"],
+html[data-guide="min"] #reader [data-tabs] > button.on[data-mode^="consult:"],
+html[data-guide="min"] #reader [data-tabs] > button.on[data-mode^="annotate:"] {
+  background: var(--chrome-active-bg) !important;
+  color: var(--chrome-label) !important;
+}
+
+html[data-guide="min"] #reader #p1 [data-tabs] > [data-i18n="pane.find"],
+html[data-guide="min"] #reader #p2 [data-tabs] > [data-i18n="pane.read"],
+html[data-guide="min"] #reader #p3 [data-tabs] > [data-i18n="pane.consult"],
+html[data-guide="min"] #reader #p4 [data-tabs] > [data-i18n="pane.annotate"] {
+  color: var(--muted);
+}
+
+/* min dark: invert — dark strip, muted inactive, raised grey active, bright tops */
+html[data-theme="dark"][data-guide="min"] {
+  --chrome-find: #0a0a0a;
+  --chrome-read: #0a0a0a;
+  --chrome-consult: #0a0a0a;
+  --chrome-annotate: #0a0a0a;
+  --chrome-band: #0a0a0a;
+  --chrome-active-bg: #2a2a2a;
+  --chrome-label: #f0f0f0;
+  --tab-top-find: #ff6b7a;
+  --tab-top-read: #5eb0ff;
+  --tab-top-consult: #5ee09a;
+  --tab-top-annotate: #ffd84d;
+}
+
+html[data-theme="dark"][data-guide="min"] #reader #p1 [data-tool],
+html[data-theme="dark"][data-guide="min"] #reader #p2 [data-tool],
+html[data-theme="dark"][data-guide="min"] #reader #p3 [data-tool],
+html[data-theme="dark"][data-guide="min"] #reader #p4 [data-tool] {
+  background: var(--chrome-active-bg);
+  color: var(--fg);
+}
+
+html[data-theme="dark"][data-guide="min"] #reader [data-tabs] > button:not(.on) {
+  background: #0a0a0a !important;
+  color: var(--muted) !important;
+}
+
+#reader [data-tool] {
+  display: none;
+  align-items: stretch;
+  gap: 0;
+  flex-wrap: nowrap;
+  padding: 0;
+  border-top: none;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  background: var(--chrome-active-bg);
+}
+
+/* Toolbars follow selected tab (paper). Min guide overrides via --chrome-active-bg. */
+#reader #p1 [data-tool],
+#reader #p2 [data-tool] {
+  background: var(--chrome-active-bg);
+  border-bottom: 1px solid var(--border);
+  /* Hairline below the 50px row — children would cover an in-box border */
+  box-shadow: 0 1px 0 var(--border);
+}
+
+/* Consulte: no in-box border (buttons cover it) and no overflow-clipped shadow.
+   Seam is on the body, 1px up, full pane width (not the scrolled button strip). */
+#reader #p3 [data-tool] {
+  position: relative;
+  background: var(--chrome-active-bg);
+  border-bottom: none;
+  box-shadow: none;
+}
+
+#reader #p4 [data-tool] {
+  display: none !important;
+}
+
+#reader #p4 [data-tool] button,
+#reader #p4 [data-tool] label,
+#reader #p4 [data-tool] input,
+#reader #p4 [data-tool] span {
+  color: inherit;
+}
+
+#reader [data-tool].on {
+  display: flex;
+}
+
+#reader [data-tool][hidden],
+#reader [data-feat][hidden],
+#reader [data-panel][hidden],
+#reader [data-mode][hidden],
+#reader [data-provider][hidden],
+#reader [data-tool] button[hidden],
+#reader [data-tabs] button[hidden],
+[data-tool][hidden],
+[data-feat][hidden],
+[data-panel][hidden],
+[data-mode][hidden],
+[data-provider][hidden] {
+  display: none !important;
+}
+
+#reader [data-tool] button {
+  height: var(--ctrl-h);
+  min-height: var(--ctrl-h);
+  max-height: var(--ctrl-h);
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  border-left: none;
+  border-right: none;
+  background: transparent;
+  padding: 0 0.85rem;
+  font-size: 0.8125rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+#reader [data-tool] button:hover {
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+
+#reader [data-tool] button.on {
+  background: var(--fg);
+  color: var(--bg);
+  border-color: var(--fg);
+}
+
+#reader [data-tool] label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: var(--ctrl-h);
+  padding: 0 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  border-right: 1px solid var(--border);
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+#reader [data-tool] input[type="search"],
+#reader [data-tool] input[type="number"],
+#reader [data-tool] input[type="text"] {
+  height: var(--ctrl-h);
+  min-height: var(--ctrl-h);
+  max-height: var(--ctrl-h);
+  width: auto;
+  min-width: 8rem;
+  margin: 0;
+  padding: 0 0.85rem;
+  border: none;
+  border-radius: 0;
+  border-right: 1px solid var(--border);
+  background: transparent;
+  font-size: 0.8125rem;
+  line-height: 1;
+  flex: 1 1 auto;
+}
+
+#reader [data-tool] input[type="number"] {
+  width: 3.75rem;
+  min-width: 3.75rem;
+  flex: 0 0 auto;
+  text-align: center;
+  padding: 0 0.35rem;
+}
+
+/*
+ * Text fields: P1 TOC/search + current-page (book pager + consult PDF).
+ * Idle sits on the white toolbar; 3px role accent only while focused.
+ * Type ~15% larger. appearance:none so UA focus cannot flip to cool blue.
+ * Totals / unit labels stay untouched.
+ */
+#reader [data-tool] input:focus {
+  outline: none;
+}
+
+#reader #p1 #toc-q,
+#reader #p1 #search-q,
+#reader #p2 #page-n,
+#reader #p3 #pdf-page-input {
+  -webkit-appearance: none;
+  appearance: none;
+  font-size: calc(0.8125rem * 1.15);
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  box-sizing: border-box;
+}
+
+#reader #p1 [data-tool] input[type="search"],
+#reader #p1 [data-tool] input[type="text"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent !important;
+  color: var(--fg);
+}
+
+#reader #p1 #toc-q::placeholder,
+#reader #p1 #search-q::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+#reader #p1 #toc-q:focus,
+#reader #p1 #toc-q:focus-visible,
+#reader #p1 #toc-q:active,
+#reader #p1 #search-q:focus,
+#reader #p1 #search-q:focus-visible,
+#reader #p1 #search-q:active,
+#reader #p1 [data-tool] .tool-search:focus-within input {
+  outline: none !important;
+  background: #fff !important;
+  border: none !important;
+  border-bottom: var(--chrome-tab-top, 3px) solid
+    var(--tab-top-find, var(--accent-find)) !important;
+  box-shadow: none !important;
+  caret-color: var(--accent-find);
+  accent-color: var(--accent-find);
+  color: #111 !important;
+}
+
+#reader #p1 #toc-q:focus::placeholder,
+#reader #p1 #toc-q:focus-visible::placeholder,
+#reader #p1 #search-q:focus::placeholder,
+#reader #p1 #search-q:focus-visible::placeholder,
+#reader #p1 [data-tool] .tool-search:focus-within input::placeholder {
+  color: #666;
+}
+
+#reader #p1 [data-tool] input[type="search"]:-webkit-autofill,
+#reader #p1 [data-tool] input[type="search"]:-webkit-autofill:hover {
+  -webkit-text-fill-color: var(--fg);
+  box-shadow: 0 0 0 1000px var(--surface) inset;
+  transition: background-color 99999s ease-out;
+}
+
+#reader #p1 [data-tool] input[type="search"]:-webkit-autofill:focus {
+  -webkit-text-fill-color: #111;
+  box-shadow: 0 0 0 1000px #fff inset;
+  border-bottom: var(--chrome-tab-top, 3px) solid
+    var(--tab-top-find, var(--accent-find)) !important;
+  transition: background-color 99999s ease-out;
+}
+
+#reader #p1 [data-tool] .tool-search:focus-within {
+  background: transparent;
+}
+
+/* Current page only — not / total or the “páginas” unit */
+#reader #p2 #page-n {
+  background: transparent;
+  color: inherit;
+}
+
+#reader #p2 #page-n:focus,
+#reader #p2 #page-n:focus-visible,
+#reader #p2 #page-n:active,
+#reader #p2 .page-nav-readout:focus-within #page-n {
+  outline: none !important;
+  background: #fff !important;
+  color: #111 !important;
+  border: none !important;
+  border-bottom: var(--chrome-tab-top, 3px) solid
+    var(--tab-top-read, var(--accent-read)) !important;
+  box-shadow: none !important;
+  caret-color: var(--accent-read);
+}
+
+#reader #p3 [data-tool="consult:pdf"] .page-nav-readout {
+  height: auto;
+  align-self: stretch;
+  min-height: 0;
+}
+
+#reader #p3 #pdf-page-input {
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  margin-block: 0;
+  background: transparent;
+  color: inherit;
+}
+
+#reader #p3 #pdf-page-input:focus,
+#reader #p3 #pdf-page-input:focus-visible,
+#reader #p3 #pdf-page-input:active,
+#reader #p3 [data-tool="consult:pdf"] label:focus-within #pdf-page-input {
+  outline: none !important;
+  background: #fff !important;
+  color: #111 !important;
+  border: none !important;
+  border-bottom: var(--chrome-tab-top, 3px) solid
+    var(--tab-top-consult, var(--accent-consult)) !important;
+  box-shadow: none !important;
+  caret-color: var(--accent-consult);
+}
+
+#reader [data-tool] [data-icon] svg,
+#reader [data-tabs] [data-icon] svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+[data-body] {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0.75rem;
+  position: relative;
+}
+
+/*
+ * Read pane: scrollbar sits on the 2|3 edge (no body padding gap).
+ * Column measure + page padding live on #book only.
+ */
+#reader #p2 > [data-body] {
+  padding: 0;
+}
+
+#p3 > [data-body] {
+  padding: 0;
+  box-shadow: 0 -1px 0 var(--border);
+}
+
+#ctx-host,
+#pdf-panel,
+#video-panel {
+  position: absolute;
+  inset: 0;
+  display: none;
+  min-height: 0;
+  overflow: auto;
+}
+
+#ctx-host.on,
+#pdf-panel.on,
+#video-panel.on {
+  display: flex;
+  flex-direction: column;
+}
+
+#ctx {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: var(--surface);
+}
+
+/* Consult iframe loading spinner (covers pane while src loads) */
+#ctx-host {
+  position: absolute;
+}
+
+/* Consulte empty: toolbar icon + official provider banner */
+.ctx-providers {
+  --prov-logo-h: 1.85rem;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 0.7rem 0.65rem 0.85rem;
+  overflow: auto;
+  background: var(--surface);
+  color: var(--fg);
+}
+
+.ctx-providers[hidden] {
+  display: none !important;
+}
+
+.ctx-providers-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.ctx-providers-list li[hidden] {
+  display: none !important;
+}
+
+.ctx-providers-row {
+  display: grid;
+  grid-template-columns: var(--ctrl-h) minmax(0, 1fr);
+  align-items: stretch;
+  width: 100%;
+  min-height: 3.4rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: inherit;
+  pointer-events: none;
+}
+
+.ctx-providers-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ctrl-h);
+  background: none;
+  color: inherit;
+  border-right: 0;
+}
+
+.ctx-providers-icon [data-icon] svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.ctx-providers-banner {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.65rem;
+  min-width: 0;
+  padding: 0.35rem 0.7rem;
+  box-sizing: border-box;
+  background: none;
+}
+
+.ctx-providers-banner img,
+.ctx-providers-mark {
+  display: block;
+  height: var(--prov-logo-h, 1.85rem);
+  max-height: var(--prov-logo-h, 1.85rem);
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: left center;
+}
+
+/* WMF wordmarks are letter-tight strips — cap to name/Kardec x-height, not lockup box.
+   Must beat `.ctx-providers-banner img` (class+element). */
+.ctx-providers-banner img.ctx-providers-wordmark {
+  display: block;
+  height: 1.15rem;
+  max-height: 1.15rem;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.ctx-providers-mark {
+  flex: 0 0 auto;
+  width: var(--prov-logo-h, 1.85rem);
+}
+
+.ctx-providers-mark.is-round {
+  border-radius: 0.45rem;
+}
+
+.ctx-providers-name {
+  font-family: var(--sans);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[data-theme="dark"] .ctx-providers-banner.is-encyc .ctx-providers-wordmark,
+html[data-theme="dark"] .ctx-providers-banner.is-dict .ctx-providers-wordmark {
+  filter: invert(1);
+}
+
+#ctx-loading.pane-spinner {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  padding: 0 0.75rem;
+  box-sizing: border-box;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  pointer-events: none;
+}
+
+#ctx-loading.pane-spinner[hidden] {
+  display: none !important;
+}
+
+.pane-spinner-ring {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  border: 3px solid color-mix(in srgb, var(--accent-consult) 25%, transparent);
+  border-top-color: var(--accent-consult);
+  animation: pane-spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+.pane-spinner-msg {
+  margin: 0;
+  max-width: min(22rem, 88%);
+  text-align: center;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  line-height: 1.35;
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+
+@keyframes pane-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Mock PDF */
+#pdf-mock {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: color-mix(in srgb, var(--fg) 6%, var(--surface));
+  overflow: auto;
+}
+
+#pdf-mock[data-empty="1"] #pdf-sheet {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+#pdf-sheet {
+  width: min(100%, 22rem);
+  aspect-ratio: 8.5 / 11;
+  background: #fff;
+  color: #222;
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  padding: 1.25rem 1.1rem;
+  transform-origin: top center;
+  transition: transform 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+#pdf-mock-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+#pdf-mock-page {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #666;
+}
+
+#pdf-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+  flex: 1;
+}
+
+#pdf-lines > span {
+  display: block;
+  height: 0.45rem;
+  border-radius: 2px;
+  background: #e8e8e8;
+}
+
+#pdf-mock-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Mock video */
+#video-mock {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #0e0e10;
+  color: #f0f0f0;
+}
+
+#video-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  /* User aesthetic: simple dark radial */
+  background: radial-gradient(ellipse at center, #111 0%, #222 70%);
+}
+
+#video-stage[data-live="1"] {
+  background:
+    radial-gradient(ellipse at 30% 40%, #1a3a2a 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 60%, #1a2a4a 0%, transparent 45%), #0e0e10;
+}
+
+#video-stage [data-icon] {
+  opacity: 0.85;
+  color: #e8e8e8;
+}
+
+#video-stage p {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+#book {
+  font-size: var(--book-size);
+  line-height: var(--book-lh);
+  /*
+   * Fill scrollport so the pane scrollbar tracks the 2|3 border.
+   * Measure is % of this box (see data-measure) so narrow/medium/wide
+   * stay distinct on tablet half-panes where fixed rem all overflowed.
+   * Side pad is at least 10px so body text never kisses the pane.
+   */
+  --book-gutter: max(10px, clamp(1.25rem, 3.5%, 2rem));
+  --book-measure: min(72%, 42rem);
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  margin: 0;
+  text-align: var(--book-align, start);
+  min-height: 12rem;
+  padding: 1rem var(--book-gutter) 2.5rem;
+}
+
+/* Measured column: full-width wrapper keeps scrollbar flush; inner max-width */
+#book > * {
+  max-width: var(--book-measure);
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+}
+
+#book .chrome-hint {
+  color: var(--muted);
+  font-family: var(--book-sans);
+}
+
+/* Column 2 figures — same width as the typo measure, centered in the pane */
+#book img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Termos relacionados: muted hops, not body ink */
+#book .related-terms-block {
+  color: var(--muted);
+  font-size: 0.92em;
+  clear: left;
+}
+
+#book .related-terms-block .expand-summary {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+#book .related-terms-block a {
+  color: var(--muted);
+}
+
+#book .related-terms-block a:hover {
+  color: var(--fg);
+}
+
+#book .back-to-parent {
+  color: var(--muted);
+  font-size: 0.92em;
+}
+
+#book .back-to-parent a {
+  color: var(--muted);
+}
+
+#book .back-to-parent a:hover {
+  color: var(--fg);
+}
+
+/* In-book links: underline only on hover (legibility of the line) */
+#book a {
+  text-decoration: none;
+  text-underline-offset: 0.15em;
+}
+
+#book a:hover {
+  text-decoration: underline;
+}
+
+/* Voice rail + wash; marks stay in the text flow (no gutter hang). */
+#book .spirit-block,
+#book .kardec-block,
+#book .bible-block {
+  margin-block: 0.85rem;
+  padding: 0.65rem 0.9rem;
+  border-left: 3.5px solid;
+  clear: left;
+}
+
+#book .spirit-block p:last-child,
+#book .kardec-block p:last-child,
+#book .bible-block p:last-child {
+  margin-bottom: 0;
+}
+
+#book .spirit-block {
+  background: color-mix(in srgb, #4a90e2 10%, var(--surface));
+  border-left-color: #4a90e2;
+  font-style: italic;
+}
+
+#book .kardec-block {
+  background: color-mix(in srgb, var(--fg) 5.5%, var(--surface));
+  border-left-color: #7f8c8d;
+}
+
+#book .bible-block {
+  background: color-mix(in srgb, #8e44ad 9%, var(--surface));
+  border-left-color: #8e44ad;
+}
+
+#book .bible-cite {
+  font-size: 0.9em;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+html[data-theme="dark"] #book .spirit-block {
+  background: color-mix(in srgb, #6d9eeb 16%, var(--surface));
+  border-left-color: #6d9eeb;
+}
+
+html[data-theme="dark"] #book .kardec-block {
+  background: color-mix(in srgb, var(--fg) 8%, var(--surface));
+  border-left-color: #9aa0a6;
+}
+
+html[data-theme="dark"] #book .bible-block {
+  background: color-mix(in srgb, #c39bd3 16%, var(--surface));
+  border-left-color: #c39bd3;
+}
+
+/* H5/H6 = body size. Question number + text share one line. */
+#book h5,
+#book h6 {
+  font-size: inherit;
+  line-height: inherit;
+  font-weight: 700;
+}
+
+#book .q-item {
+  margin-block: 0.85em 0.35em;
+}
+
+#book .q-item .q-num {
+  display: inline;
+  margin: 0;
+  padding-inline-end: 0.35em;
+  font-variant-numeric: tabular-nums;
+}
+
+#book .q-item p {
+  display: inline;
+  margin: 0;
+}
+
+#book h6 {
+  font-weight: 600;
+  margin-block: 0.7em 0.25em;
+}
+
+/*
+ * Face toggle — reading faces only (never UI Quicksand).
+ * data-font matches button label: serif ↔ book-serif, sans ↔ book-sans.
+ */
+#reader #book,
+#reader #book[data-font="serif"],
+#reader #book:not([data-font]) {
+  font-family: var(--book-serif);
+}
+
+#reader #book[data-font="sans"] {
+  font-family: var(--book-sans) !important;
+}
+
+#reader #book[data-font="serif"] {
+  font-family: var(--book-serif) !important;
+}
+
+/*
+ * Three visible steps on any pane width:
+ * % keeps tablet half-panes distinct; rem caps keep desktop lines readable.
+ */
+#book[data-measure="narrow"] {
+  --book-measure: min(55%, 32rem);
+}
+
+#book[data-measure="medium"] {
+  --book-measure: min(72%, 42rem);
+}
+
+#book[data-measure="wide"] {
+  --book-measure: min(92%, 56rem);
+}
+
+#book[data-align="justify"] {
+  text-align: justify;
+}
+
+#book[data-align="start"] {
+  text-align: start;
+}
+
+#toc {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+#toc button {
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  padding: 0.4rem 0.5rem;
+  font-size: 0.85rem;
+  color: var(--fg);
+}
+
+/* Part / H2 rows (flush level-0: "1. Causas…") */
+#toc button[data-toc-level="0"] {
+  font-weight: 700;
+}
+
+#toc button:hover {
+  background: color-mix(in srgb, var(--fg) 12%, transparent);
+  color: var(--fg);
+}
+
+/*
+ * Selected row: beat global button.on (fg/bg invert) which left pale text
+ * on a 10% wash. Find-role tint + inset edge for clear contrast.
+ */
+#toc button.on {
+  background: color-mix(in srgb, var(--accent-find) 22%, var(--surface));
+  color: var(--fg);
+  border-color: transparent;
+  box-shadow: inset 3px 0 0 var(--accent-find);
+  font-weight: 600;
+}
+
+#hits {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+}
+
+/* Hit count header + card index: UI Quicksand */
+#hits > p,
+#hits .hit-num {
+  font-family: var(--sans);
+}
+
+#hits button {
+  text-align: left;
+  background: var(--surface);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 0;
+  padding: 0.45rem 0.55rem;
+  line-height: 1.35;
+  display: grid;
+  grid-template-columns: 1.75rem 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 0.4rem;
+  row-gap: 0.15rem;
+  align-items: start;
+  /* Card body text follows P2 reading face */
+  font-family: var(--reading-font, var(--book-serif));
+}
+
+#hits .hit-num {
+  grid-row: 1 / span 2;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+#hits .hit-loc {
+  font-weight: 600;
+  font-size: 0.82rem;
+  color: var(--fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+#hits .hit-snip {
+  font-size: 0.78rem;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+#hits button.is-current .hit-num {
+  color: var(--hit-focus, #e67e00);
+}
+
+#hits button:hover {
+  border-color: var(--muted);
+  color: var(--fg);
+}
+
+/* Selected hit card — orange edge (match in-book mark.focus); readable text */
+#hits button.is-current {
+  border: 2px solid var(--hit-focus, #e67e00);
+  border-radius: 0;
+  background: color-mix(
+    in srgb,
+    var(--hit-focus, #e67e00) 12%,
+    var(--surface)
+  );
+  color: var(--fg);
+}
+
+#hits p {
+  font-family: var(--sans);
+  color: var(--muted);
+  margin: 0.5rem 0;
+}
+
+#pdf-placeholder {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+#pdf-placeholder[hidden] {
+  display: none !important;
+}
+
+#pdf-placeholder p {
+  margin: 0;
+  max-width: 22rem;
+  line-height: 1.4;
+}
+
+#pdf-panel.is-drop {
+  outline: 2px dashed var(--accent);
+  outline-offset: -8px;
+}
+
+#pdf-canvas {
+  display: block;
+  margin: 0.75rem auto;
+  flex: 0 0 auto;
+  max-width: none;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+#pdf-canvas[hidden] {
+  display: none !important;
+}
+
+#meet-jaas-host {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#meet-jaas-host iframe {
+  width: 100% !important;
+  height: 100% !important;
+  border: 0;
+  display: block;
+}
+
+#video-panel.is-live #video-mock {
+  display: none !important;
+}
+
+#video-panel.is-live #meet-jaas-host {
+  display: block;
+}
+
+#p4 [data-body] {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  min-height: 0;
+}
+
+#p4-gap {
+  height: 10px;
+  flex-shrink: 0;
+  background: var(--surface);
+  box-sizing: border-box;
+}
+
+#hypo-slot {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  border: none;
+  background: var(--surface);
+}
+
+#hypo-slot hypothesis-sidebar,
+#hypo-slot .annotator-frame,
+#hypo-slot iframe {
+  position: relative !important;
+  inset: auto !important;
+  top: auto !important;
+  right: auto !important;
+  left: auto !important;
+  bottom: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+
+#p4 [data-body] p {
+  margin: 0;
+  padding: 0.75rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+html.hypo-in-pane #p4 [data-body] > p {
+  display: none !important;
+}
+
+/* Collapse 4 → 3 → 2 → 1 (explicit areas — fixed panes leave the track) */
+@media screen and (max-width: 1650px) {
+  #workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--notes-w);
+    grid-template-areas: "read consult notes";
+  }
+
+  #p1 {
+    /*
+     * Park on the same grid area as #p2 (read). Fixed items don’t size the
+     * track, so read/consult stay 1fr|1fr without p1 stealing a column.
+     * Top sits under #main-tabs (--ctrl-h) from the first fold; do not cover
+     * the tab strip (librus-shell#2).
+     */
+    grid-area: read;
+    position: fixed;
+    left: 0;
+    top: calc(var(--safe-top) + var(--ctrl-h));
+    bottom: var(--chrome-bottom);
+    /* Wider find overlay on tablet */
+    width: min(42vw, 28rem);
+    min-width: 18rem;
+    z-index: 40;
+    transform: translateX(-105%);
+    transition: transform 0.25s ease;
+    box-shadow: 0 0 24px rgba(0, 0, 0, 0.2);
+    border-right: 1px solid var(--border);
+  }
+
+  #p1::after {
+    display: none; /* overlay — not a column join */
+  }
+
+  #p1.overlay {
+    transform: translateX(0);
+  }
+}
+
+@media screen and (max-width: 1400px) {
+  #workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "read consult";
+  }
+
+  #p4 {
+    display: none;
+  }
+
+  #p3::after {
+    display: none; /* no notes column */
+  }
+
+  #p1 {
+    width: min(48vw, 30rem);
+    min-width: 18rem;
+  }
+}
+
+/* Portrait phone: Read + Ache overlay; Consulte is off */
+@media screen and (max-width: 920px) and (orientation: portrait) {
+  #workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "read";
+    background: var(--bg);
+  }
+
+  #p1 {
+    width: 85%;
+    max-width: 85%;
+    min-width: 0;
+    bottom: 0;
+  }
+
+  #p2::after {
+    display: none;
+  }
+
+  #p3 {
+    display: none !important;
+  }
+}
+
+/*
+ * Landscape phone (≤920 wide, short height): Read | Consult side by side.
+ * Find stays folded into Leia’s strip; one toolbar row — usable study loop.
+ * (orientation:landscape ≈ w>h. Consulte overlay stays off.)
+ */
+@media screen and (max-width: 920px) and (orientation: landscape) {
+  #workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "read consult";
+    background: var(--bg);
+  }
+
+  #p1 {
+    width: min(48vw, 22rem);
+    min-width: 14rem;
+  }
+
+  #p2 {
+    grid-area: read;
+  }
+
+  #p2::after {
+    display: none;
+  }
+
+  #p3 {
+    grid-area: consult;
+    position: relative;
+    inset: auto;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    height: auto;
+    z-index: auto;
+    transform: none !important;
+    transition: none;
+    box-shadow: none;
+    border-left: 1px solid var(--border);
+  }
+
+  #p3::after {
+    display: none;
+  }
+
+  #p3.overlay,
+  #p3.overlay-single,
+  #p3.is-closing {
+    transform: none !important;
+  }
+}
+
+#main-tabs > button[data-fold] {
+  /* Folded into main strip — same chrome as native tabs */
+  opacity: 1;
+}
+
+/*
+ * Narrow / folded chrome: hide text labels on tabs + find/notes toolbars (icons only).
+ * Leia Páginas / Typo keep labels and slide (same as Consulte providers).
+ * body[data-compact="1"] from handleTabFolding (fold find or ≤1800).
+ * body[data-compact-consult="1"] — Consulte icon-only only when that pane is folded.
+ */
+body[data-compact="1"] #reader [data-tabs] > button > span,
+body[data-compact="1"] #reader #p1 [data-tool] button > span,
+body[data-compact="1"] #reader #p4 [data-tool] button > span,
+body[data-compact-consult="1"] #reader #p3 [data-tool] button > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Hide pane titles (Ache / Leia / Consulte) when strip is crowded */
+body[data-compact="1"] #reader [data-tabs] > [data-i18n^="pane."] {
+  display: none;
+}
+
+body[data-compact="1"] #reader [data-tabs] > button,
+body[data-compact="1"] #reader #p1 [data-tool] button,
+body[data-compact="1"] #reader #p4 [data-tool] button,
+body[data-compact-consult="1"] #reader #p3 [data-tool] button {
+  padding: 0;
+  min-width: var(--ctrl-h);
+  gap: 0;
+}
+
+/* Sliding tool rows: labels stay; overflow scrolls instead of going icon-only */
+#reader #p2 [data-tool].on,
+#reader #p3 [data-tool].on {
+  overflow-x: auto;
+  overflow-y: hidden;
+  flex-wrap: nowrap;
+}
+
+/* Leia: paper-fade cue, no bar (50px row). Consulte: thin scrollbar. */
+#reader #p2 [data-tool].on {
+  scrollbar-width: none;
+}
+
+#reader #p2 [data-tool].on::-webkit-scrollbar {
+  height: 0;
+  display: none;
+}
+
+#reader #p3 [data-tool].on {
+  /* Room for the 5px thumb under the 50px controls */
+  height: auto;
+  min-height: var(--ctrl-h);
+  max-height: calc(var(--ctrl-h) + 5px);
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--fg) 35%, transparent) transparent;
+}
+
+#reader #p3 [data-tool].on::-webkit-scrollbar {
+  height: 5px;
+}
+
+#reader #p3 [data-tool].on::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#reader #p3 [data-tool].on::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--fg) 32%, transparent);
+}
+
+/* Overflow cue: 3rem paper fade, sticky to the visible edge; 1px short so the seam shows. */
+#reader #p2 [data-tool].on.is-overflow-start::before,
+#reader #p3 [data-tool].on.is-overflow-start::before {
+  content: "";
+  position: sticky;
+  left: 0;
+  flex: 0 0 3rem;
+  width: 3rem;
+  height: calc(var(--ctrl-h) - 1px);
+  margin-right: -3rem;
+  align-self: flex-start;
+  pointer-events: none;
+  z-index: 3;
+  background: linear-gradient(90deg, var(--chrome-active-bg), transparent);
+}
+
+#reader #p2 [data-tool].on.is-overflow-end::after,
+#reader #p3 [data-tool].on.is-overflow-end::after {
+  content: "";
+  position: sticky;
+  right: 0;
+  flex: 0 0 3rem;
+  width: 3rem;
+  height: calc(var(--ctrl-h) - 1px);
+  margin-left: -3rem;
+  align-self: flex-start;
+  pointer-events: none;
+  z-index: 3;
+  background: linear-gradient(90deg, transparent, var(--chrome-active-bg));
+}
+
+/* Keep Consulte fades off the scrollbar strip */
+#reader #p3 [data-tool].on.is-overflow-start::before,
+#reader #p3 [data-tool].on.is-overflow-end::after {
+  height: calc(var(--ctrl-h) - 6px);
+}
+
+/* Desktop/laptop: labeled provider strip — one row, slide for overflow */
+#reader #p3 [data-tool="consult:web"].on {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+#reader #p3 [data-tool="consult:web"] button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+#reader #p3 [data-provider].is-disarmed {
+  opacity: 0.45;
+}
+
+#ctx-host.is-need-term {
+  outline: 2px solid var(--accent-consult, #38761d);
+  outline-offset: -2px;
+}
+
+#ctx-host.is-need-term::after {
+  content: attr(data-need-term);
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 1.25rem;
+  transform: translateX(-50%);
+  max-width: 90%;
+  padding: 0.45rem 0.75rem;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--fg);
+  border: 1px solid var(--accent-consult, #38761d);
+  font-size: 0.88rem;
+  text-align: center;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Keep page number / search inputs usable when compact */
+body[data-compact="1"] #reader [data-tool] label {
+  padding: 0 0.35rem;
+}
+
+body[data-compact="1"] #reader [data-tool] input[type="search"] {
+  min-width: 6rem;
+}
+
+/* Chrome — above overlays (40) and Hypothesis (~450) so Home/Settings stay clickable */
+#bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  height: var(--chrome-bottom);
+  min-height: var(--chrome-bottom);
+  display: flex;
+  align-items: stretch;
+  /* Left: Home + book trail (reader) · Right: Help / Settings */
+  justify-content: flex-start;
+  gap: 0;
+  padding: 0;
+  padding-bottom: var(--safe-bottom);
+  background: var(--bar);
+  color: var(--bar-fg);
+  z-index: 500;
+  border-top: 1px solid var(--border);
+  transition: transform 0.22s ease;
+}
+
+/*
+ * Reader trail after Home (book title). Hidden on Library.
+ * Tracking/weight of the old flavor wordmark do not apply to titles.
+ */
+#app-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  align-self: center;
+  margin: 0;
+  padding: 0 0.5rem 0 0.35rem;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--bar-fg);
+  pointer-events: none;
+  user-select: none;
+}
+
+#app-title[hidden],
+body[data-view="library"] #app-title {
+  display: none !important;
+}
+
+#app-title[data-kind="book"] .bar-book-emoji {
+  margin-right: 0.35rem;
+}
+
+body[data-view="library"] #bar [data-go="library"],
+#bar [data-go="library"][hidden] {
+  display: none !important;
+}
+
+#bar-end {
+  display: flex;
+  align-items: stretch;
+  flex: 0 0 auto;
+  margin-left: auto; /* push controls to the right edge */
+}
+
+#bar button {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  color: var(--bar-fg);
+  height: var(--ctrl-h);
+  min-width: var(--ctrl-h);
+  padding: 0 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#bar button:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: transparent;
+}
+
+/* Home → library: accent-filled square; icon in contrasting ink */
+#bar [data-go="library"] {
+  background: var(--accent);
+  color: #fff;
+  min-width: var(--ctrl-h);
+  padding: 0;
+}
+
+#bar [data-go="library"]:hover {
+  background: var(--accent);
+  color: #fff;
+  filter: brightness(1.12);
+}
+
+/* All bar icons same size (incl. lang-pt / lang-en path glyphs) */
+#bar [data-icon] svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+/*
+ * Option 2 overlays (.overlay-single / .is-closing):
+ * Tools live on #main-tabs. Drawer shows only the chosen tool chrome + body —
+ * no second tab strip (also while sliding closed — avoids white bar “grow”).
+ */
+#reader #p1.overlay > [data-tabs],
+#reader #p1.overlay-single > [data-tabs],
+#reader #p1.is-closing > [data-tabs],
+#reader #p3.overlay > [data-tabs],
+#reader #p3.overlay-single > [data-tabs],
+#reader #p3.is-closing > [data-tabs] {
+  display: none !important;
+}
+
+#reader #p1.overlay > [data-tool]:not(.on),
+#reader #p1.overlay-single > [data-tool]:not(.on),
+#reader #p1.is-closing > [data-tool]:not(.on),
+#reader #p3.overlay > [data-tool]:not(.on),
+#reader #p3.overlay-single > [data-tool]:not(.on),
+#reader #p3.is-closing > [data-tool]:not(.on) {
+  display: none !important;
+}
+
+#reader #p1.overlay > [data-tool].on,
+#reader #p1.overlay-single > [data-tool].on,
+#reader #p1.is-closing > [data-tool].on,
+#reader #p3.overlay > [data-tool].on,
+#reader #p3.overlay-single > [data-tool].on,
+#reader #p3.is-closing > [data-tool].on {
+  display: flex !important;
+}
+
+/* Inactive body panels hidden; active ones keep their own .on display rules */
+#reader #p1.overlay [data-panel]:not(.on),
+#reader #p1.overlay-single [data-panel]:not(.on),
+#reader #p1.is-closing [data-panel]:not(.on),
+#reader #p3.overlay [data-panel]:not(.on),
+#reader #p3.overlay-single [data-panel]:not(.on),
+#reader #p3.is-closing [data-panel]:not(.on) {
+  display: none !important;
+}
+
+/* During slide-out, don't expand layout when chrome reflows */
+#reader #p1.is-closing,
+#reader #p3.is-closing {
+  pointer-events: none;
+}
+
+/* Backdrop — ease opacity in/out (keep in layout while animating) */
+#scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 520;
+  background: rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+#scrim.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#scrim[hidden]:not(.is-closing) {
+  display: none !important;
+}
+
+/* Center modals (Help + Settings) */
+.modal,
+#settings,
+#help {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: min(420px, 92vw);
+  max-height: min(80vh, calc(100% - var(--chrome-bottom) - 2rem));
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  z-index: 530;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.28);
+  transform: translate(-50%, -46%) scale(0.96);
+  opacity: 0;
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+/* Wide 4-pane help guide (bar info button) */
+#help.help-guide {
+  width: min(958px, calc(100vw - 1.5rem));
+  height: min(510px, calc(100vh - var(--chrome-bottom) - 2rem));
+  max-height: min(510px, calc(100vh - var(--chrome-bottom) - 2rem));
+  padding: 0;
+  overflow: hidden;
+  transform: translate(-50%, calc(-46% - 30px)) scale(0.96);
+}
+
+/* Full-bleed 1×4 help overlay — sits above the reader, under the bar */
+#help.help-map {
+  left: 0;
+  top: var(--safe-top);
+  right: 0;
+  bottom: var(--chrome-bottom);
+  width: auto;
+  height: auto;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: var(--surface);
+  box-shadow: none;
+  transform: none;
+  opacity: 0;
+  z-index: 510;
+  display: flex;
+  flex-direction: column;
+}
+
+#help.help-map.is-open,
+#help.help-map.is-closing {
+  transform: none;
+}
+
+.help-map-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  cursor: pointer;
+}
+
+.help-map-cols {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 300fr 580fr 580fr 460fr;
+}
+
+.help-map-col {
+  position: relative;
+  min-width: 0;
+  overflow: visible;
+  padding: 0;
+  box-sizing: border-box;
+  background: var(--chrome-find);
+  color: var(--accent-find);
+}
+
+.help-map-col[data-col="2"] {
+  background: var(--chrome-read);
+  color: var(--accent-read);
+}
+.help-map-col[data-col="3"] {
+  background: var(--chrome-consult);
+  color: var(--accent-consult);
+}
+.help-map-col[data-col="4"] {
+  background: var(--chrome-annotate);
+  color: var(--accent-annotate);
+}
+
+/* Same 1px pane seams as the live reader — pastels 2|3 especially merge without them. */
+.help-map-col[data-col="1"]::after,
+.help-map-col[data-col="2"]::after,
+.help-map-col[data-col="3"]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--border);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Same type + inset as live pane titles (1. Ache …) */
+.help-map-col h2 {
+  margin: 0;
+  height: var(--ctrl-h);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-left: 1.75rem;
+  padding-right: 3.25rem;
+  box-sizing: border-box;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.help-map-col[data-col="4"] h2 {
+  padding-left: 2rem;
+  padding-right: 4.5rem;
+}
+
+#help-map[data-step="2"] .help-map-col:not([data-col="1"]),
+#help-map[data-step="3"] .help-map-col:not([data-col="2"]),
+#help-map[data-step="4"] .help-map-col:not([data-col="3"]),
+#help-map[data-step="5"] .help-map-col:not([data-col="4"]) {
+  background: #c8c8c8;
+  color: #6a6a6a;
+}
+
+.help-map-card {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(13.5rem, calc(100% - 1.2rem));
+  box-sizing: border-box;
+  padding: 1.1rem 0.85rem;
+  background: #fff;
+  color: #111;
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.help-map-card p {
+  margin: 0;
+}
+
+#help-map[data-step="2"] .help-map-col[data-col="1"] > .help-map-card,
+#help-map[data-step="3"] .help-map-col[data-col="2"] > .help-map-card {
+  display: block;
+}
+
+.help-map-callout {
+  display: none;
+  position: absolute;
+  top: 50%;
+  right: 6%;
+  transform: translateY(-50%);
+  align-items: center;
+  flex-direction: row;
+  z-index: 2;
+}
+
+#help-map[data-step="4"] .help-map-col[data-col="3"] > .help-map-callout,
+#help-map[data-step="5"] .help-map-col[data-col="4"] > .help-map-callout {
+  display: flex;
+}
+
+#help-map[data-step="4"] .help-map-col[data-col="3"] > .help-map-callout {
+  left: -35%;
+  right: 8%;
+}
+
+#help-map[data-step="5"] .help-map-col[data-col="4"] > .help-map-callout {
+  left: -175%;
+  right: 6%;
+}
+
+.help-map-callout .help-map-card {
+  display: block;
+  position: static;
+  left: auto;
+  top: auto;
+  transform: none;
+  flex: 0 0 auto;
+  width: min(13.5rem, 72%);
+}
+
+.help-map-arrow {
+  flex: 1 1 4.5rem;
+  min-width: 3.2rem;
+  height: 2.35rem;
+  background: #fff;
+  clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%);
+}
+
+.help-map-arrow-long {
+  min-width: 5rem;
+}
+
+#help.help-map > header.help-map-head {
+  position: static;
+  flex: 0 0 var(--ctrl-h);
+  height: var(--ctrl-h);
+  min-height: var(--ctrl-h);
+  max-height: var(--ctrl-h);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0 0.5rem 0 1rem;
+  z-index: 6;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.help-map-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.help-map-head .help-persist {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0 0.35rem 0 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--fg);
+  cursor: pointer;
+  user-select: none;
+  border: 0;
+  background: none;
+}
+
+.help-map-head .help-persist span {
+  white-space: nowrap;
+}
+
+.help-map-head button {
+  border: none;
+  background: transparent;
+  font-size: 1.35rem;
+  line-height: 1;
+  width: var(--ctrl-h);
+  height: var(--ctrl-h);
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--fg);
+  flex: 0 0 var(--ctrl-h);
+}
+
+#help.help-map > nav.help-map-pager {
+  flex: 0 0 var(--ctrl-h);
+  height: var(--ctrl-h);
+  min-height: var(--ctrl-h);
+  max-height: var(--ctrl-h);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  padding: 0 0.5rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg);
+  cursor: default;
+  z-index: 6;
+}
+
+.help-map-pager [data-help-dir] {
+  border: none;
+  background: transparent;
+  width: var(--ctrl-h);
+  height: var(--ctrl-h);
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--fg);
+  flex: 0 0 var(--ctrl-h);
+}
+
+.help-map-pager [data-help-dir]:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+
+.help-map-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+}
+
+.help-map-dot {
+  width: 1.7rem;
+  height: var(--ctrl-h);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.help-map-dot::after {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  box-sizing: border-box;
+  border: 1.5px solid var(--fg);
+  background: transparent;
+}
+
+.help-map-dot[aria-current="step"]::after {
+  background: var(--fg);
+}
+
+.help-map-pager button:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: -6px;
+}
+
+html:has(#help.help-map.is-open) #scrim {
+  bottom: var(--chrome-bottom);
+}
+
+html:has(#help.help-map.is-open) #bar {
+  z-index: 540;
+}
+
+@media screen and (max-width: 720px) {
+  .help-map-card {
+    font-size: 0.78rem;
+    padding: 0.7rem 0.45rem;
+  }
+  .help-map-arrow {
+    height: 1.6rem;
+    min-width: 1.6rem;
+  }
+  .help-map-head .help-persist span {
+    max-width: 7.5rem;
+    line-height: 1.2;
+  }
+}
+
+/*
+ * Portrait: four equal columns (desktop 300/580/580/460 fr clips 1. Ache),
+ * titles lose live-pane chrome padding, callouts sit as cards in-column.
+ */
+@media screen and (max-width: 920px) and (orientation: portrait) {
+  .help-map-cols {
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+  }
+
+  .help-map-col h2,
+  .help-map-col[data-col="4"] h2 {
+    justify-content: center;
+    padding-left: 0.2rem;
+    padding-right: 0.2rem;
+    font-size: 0.72rem;
+    letter-spacing: 0;
+  }
+
+  /* Arrow still points at Leia (col 2): span left, card stays in the active column. */
+  .help-map-callout {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  #help-map[data-step="4"] .help-map-col[data-col="3"] > .help-map-callout {
+    left: -100%;
+    right: 6%;
+  }
+
+  #help-map[data-step="5"] .help-map-col[data-col="4"] > .help-map-callout {
+    left: -200%;
+    right: 6%;
+  }
+
+  .help-map-arrow {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 1.6rem;
+    height: 1.6rem;
+  }
+
+  .help-map-callout .help-map-card {
+    flex: 0 1 auto;
+    width: auto;
+    max-width: calc(100% - 1.6rem);
+  }
+}
+
+.help-rotate {
+  display: none;
+  padding: 1.5rem 1.35rem 1.75rem;
+  text-align: center;
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--fg);
+}
+
+.help-rotate p {
+  margin: 0;
+}
+
+#help.help-guide.is-phone-portrait {
+  width: min(22rem, 92vw);
+  height: auto;
+  max-height: min(70vh, calc(100vh - var(--chrome-bottom) - 2rem));
+}
+
+#help.help-guide.is-phone-portrait .help-guide-body,
+#help.help-guide.is-phone-portrait .help-persist {
+  display: none;
+}
+
+#help.help-guide.is-phone-portrait .help-rotate {
+  display: block;
+}
+
+.modal.is-open,
+#settings.is-open,
+#help.is-open {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#help.help-guide.is-open {
+  transform: translate(-50%, calc(-50% - 30px)) scale(1);
+}
+
+.modal-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/*
+ * Hypothesis — sit under the bottom bar (z 500) and stop above chrome height.
+ * Matches simple/ fix: bottom bar stays usable with sidebar open.
+ */
+hypothesis-sidebar,
+hypothesis-adder,
+hypothesis-notebook,
+hypothesis-profile,
+.annotator-frame,
+.annotator-outer,
+iframe.hypothesis-sidebar,
+iframe[name*="hypothesis"],
+iframe[src*="hypothes.is"] {
+  position: fixed !important;
+  z-index: 450 !important;
+  margin: 0 !important;
+}
+
+.annotator-frame,
+hypothesis-sidebar {
+  top: 0 !important;
+  right: 0 !important;
+  bottom: var(--chrome-bottom) !important;
+  height: auto !important;
+  max-height: none !important;
+  pointer-events: auto !important;
+}
+
+/*
+ * Library preload: embed may already be in the DOM (openSidebar true) but
+ * must not cover covers or Help. Keep it alive for layout; hide interaction.
+ */
+body[data-view="library"] hypothesis-sidebar,
+body[data-view="library"] hypothesis-adder,
+body[data-view="library"] hypothesis-notebook,
+body[data-view="library"] hypothesis-profile,
+body[data-view="library"] .annotator-frame,
+body[data-view="library"] .annotator-outer,
+body[data-view="library"] iframe.hypothesis-sidebar,
+body[data-view="library"] iframe[name*="hypothesis"],
+body[data-view="library"] iframe[src*="hypothes.is"] {
+  visibility: hidden !important;
+  pointer-events: none !important;
+  opacity: 0 !important;
+  z-index: 0 !important;
+}
+
+/* Don't let Hypo push body layout */
+html,
+body {
+  margin-right: 0 !important;
+  padding-right: 0 !important;
+}
+
+#reader,
+#workspace {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-right: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/*
+ * Tablet / phone (notes column folded at ≤1400): Hypo’s collapsed rail sits
+ * on the viewport’s right (~20px). Inset the workspace so book text, page
+ * chrome, and consult don’t slide under it. Desktop keeps p4 as the buffer.
+ */
+@media screen and (max-width: 1400px) {
+  #workspace {
+    padding-right: 20px;
+  }
+}
+
+/* Stay in layout while closing so slide-out can play */
+#settings[hidden]:not(.is-closing),
+#help[hidden]:not(.is-closing) {
+  display: none !important;
+}
+
+#settings.is-closing,
+#help.is-closing,
+#scrim.is-closing {
+  display: flex !important;
+}
+
+#scrim.is-closing {
+  display: block !important;
+}
+
+#settings > header,
+#help > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+}
+
+#settings > header {
+  flex: 0 0 var(--ctrl-h);
+  height: var(--ctrl-h);
+  min-height: var(--ctrl-h);
+  max-height: var(--ctrl-h);
+  box-sizing: border-box;
+  padding: 0 0.5rem 0 1rem;
+}
+
+#settings > header button,
+#help > header button {
+  border: none;
+  background: transparent;
+  font-size: 1.35rem;
+}
+
+#settings > header button {
+  width: var(--ctrl-h);
+  height: var(--ctrl-h);
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 var(--ctrl-h);
+  line-height: 1;
+  cursor: pointer;
+  color: var(--fg);
+}
+
+#settings > div {
+  padding: 1rem;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+#help.help-guide > .help-guide-body {
+  padding: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto var(--chrome);
+  flex: 1;
+  min-height: 0;
+  gap: 0;
+}
+
+#help.help-guide > .help-guide-head {
+  flex: 0 0 auto;
+}
+
+/* —— Help guide columns —— */
+.help-cols {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  min-height: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.help-col {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: var(--ctrl-h, 44px) minmax(0, 1fr);
+  border-right: 1px solid var(--border);
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.help-col:last-child {
+  border-right: 0;
+}
+
+.help-col::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 20, 20, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+  z-index: 3;
+}
+
+html[data-theme="dark"] .help-col::after {
+  background: rgba(0, 0, 0, 0.72);
+}
+
+.help-cols[data-vp] .help-col.is-out::after {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.help-cols[data-vp] .help-col.is-in {
+  z-index: 1;
+}
+
+.help-tab {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0 0.65rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  border-top: 3px solid transparent;
+  border-bottom: 1px solid var(--border);
+  min-width: 0;
+  background: var(--chrome-band, var(--surface));
+}
+
+.help-tab-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.help-tab svg,
+.help-tab [data-icon] svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+}
+
+.help-col[data-card="1"] .help-tab {
+  background: var(--chrome-find);
+  color: var(--accent-find);
+  border-top-color: var(--tab-top-find, var(--accent-find));
+}
+
+.help-col[data-card="2"] .help-tab {
+  background: var(--chrome-read);
+  color: var(--accent-read);
+  border-top-color: var(--tab-top-read, var(--accent-read));
+}
+
+.help-col[data-card="3"] .help-tab {
+  background: var(--chrome-consult);
+  color: var(--accent-consult);
+  border-top-color: var(--tab-top-consult, var(--accent-consult));
+}
+
+.help-col[data-card="4"] .help-tab {
+  background: var(--chrome-annotate);
+  color: var(--accent-annotate);
+  border-top-color: var(--tab-top-annotate, var(--accent-annotate));
+}
+
+.help-fold-chips {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.help-fold-chips-start:not(:empty) {
+  display: inline-flex;
+  margin-right: 2px;
+}
+
+.help-fold-chips-end:not(:empty) {
+  display: inline-flex;
+  margin-left: auto;
+  padding-left: 0.35rem;
+}
+
+.help-fold-chip {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--fg) 18%, transparent);
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+
+.help-fold-chip svg {
+  width: 13px;
+  height: 13px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.help-fold-chip[data-card="1"] {
+  color: var(--accent-find);
+  background: var(--chrome-find);
+}
+
+.help-fold-chip[data-card="2"] {
+  color: var(--accent-read);
+  background: var(--chrome-read);
+}
+
+.help-fold-chip[data-card="3"] {
+  color: var(--accent-consult);
+  background: var(--chrome-consult);
+}
+
+.help-fold-chip[data-card="4"] {
+  color: var(--accent-annotate);
+  background: var(--chrome-annotate);
+}
+
+.help-pane {
+  min-height: 0;
+  overflow: auto;
+  padding: 0.75rem 0.85rem;
+  background: var(--surface);
+  color: var(--fg);
+  display: flex;
+  flex-direction: column;
+}
+
+.help-feat-notes,
+.help-pane > .help-feat-note {
+  margin-top: auto;
+}
+
+.help-feat-note {
+  margin: 0;
+  padding-top: 0.55rem;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.help-feat-note[hidden] {
+  display: none !important;
+}
+
+.help-feats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.help-feats li {
+  position: relative;
+  padding: 0.15rem 0 0.15rem 0.95rem;
+}
+
+.help-feats li.is-size-restricted {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+.help-feats li::before {
+  content: "–";
+  position: absolute;
+  left: 0;
+  color: var(--muted);
+}
+
+#help-feat-jaas[hidden] {
+  display: none !important;
+}
+
+.help-persist {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.88rem;
+  color: var(--bar-fg);
+  cursor: pointer;
+  user-select: none;
+  border-top: none;
+  background: var(--bar);
+}
+
+.help-persist input {
+  width: auto;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.help-devices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  align-items: stretch;
+  padding: 0;
+  background: var(--bar);
+  border-top: none;
+  color: var(--bar-fg);
+  height: var(--chrome);
+  min-height: var(--chrome);
+}
+
+.help-dev {
+  height: var(--chrome);
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--bar-fg);
+  cursor: pointer;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 0 0.85rem;
+  font: inherit;
+}
+
+.help-dev:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: transparent;
+  color: var(--bar-fg);
+}
+
+.help-dev[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.help-dev [data-icon],
+.help-dev svg {
+  display: block;
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  stroke: currentColor;
+  fill: none;
+}
+
+.help-dev span {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+#settings fieldset {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+#settings {
+  font-size: 15px;
+}
+
+#settings legend {
+  padding: 0 0.35rem;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+#settings .modal-hint {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+#settings label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+#settings label.stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.25rem;
+  font-size: 15px;
+}
+
+#settings .settings-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0;
+  font-size: 15px;
+}
+
+#settings .settings-meta a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+#settings .settings-meta a:hover,
+#settings .settings-meta a:focus-visible {
+  text-decoration: underline;
+}
+
+#settings .settings-ver {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+
+#settings #app-version {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+#settings .settings-beta {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #c9a000;
+  line-height: 1;
+}
+
+html[data-theme="dark"] #settings .settings-beta {
+  color: #e6c200;
+}
+
+/* Search hit mark in book — yellow fill; current = orange ring (no radius) */
+#reader #book mark,
+mark {
+  background: #ffe066;
+  color: #111;
+  border-radius: 0;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+#reader #book mark.focus,
+mark.focus {
+  background: #ffd24d !important;
+  color: #111 !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: 0 0 0 2px var(--hit-focus, #e67e00) !important;
+}
+
+/* ========== Study gate — same shell as Help/Settings, no close (X) ========== */
+#orient.modal,
+#orient {
+  z-index: 540;
+  background: #ffffff;
+  /* Match Help/Settings border (no alert-red frame) */
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  /* Clip header fill so top corners stay rounded (not squared off) */
+  overflow: hidden;
+  color: #111;
+  /* Gate is blocking; scrim click must not dismiss (see main.js) */
+}
+
+html.is-portrait-blocked,
+html.is-portrait-blocked body {
+  overflow: hidden !important;
+}
+
+/* Hard block: near-opaque backdrop (Help/Settings/onboard keep 40% scrim) */
+html.is-portrait-blocked #scrim {
+  background: rgba(10, 10, 10, 0.94);
+}
+
+html.is-portrait-blocked #scrim.is-open {
+  z-index: 535;
+  pointer-events: auto;
+}
+
+#orient[hidden]:not(.is-closing) {
+  display: none !important;
+}
+
+#orient.is-closing {
+  display: flex !important;
+}
+
+#orient > header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  border-radius: 12px 12px 0 0;
+  font-weight: 600;
+  background: #fff;
+}
+
+#orient-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #111;
+  line-height: 1.3;
+}
+
+#orient > div {
+  padding: 1rem;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  text-align: center;
+}
+
+#orient-emoji {
+  margin: 0.15rem 0 0;
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+#orient-msg {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #333;
+  max-width: none;
+  width: 100%;
+}
+
+/* ========== First-visit onboard (Device / How to) ========== */
+#onboard.modal,
+#onboard {
+  z-index: 545;
+  /* Leave clear air above the bottom chrome bar; match window aspect */
+  --onboard-max-w: 81vw; /* 90vw × 0.9 */
+  --onboard-max-h: calc((100dvh - var(--chrome-bottom) - 2.75rem) * 0.9);
+  --onboard-r: var(--vp-ratio, 1.5);
+  width: min(
+    var(--onboard-max-w),
+    calc(var(--onboard-max-h) * var(--onboard-r))
+  );
+  height: min(
+    var(--onboard-max-h),
+    calc(var(--onboard-max-w) / var(--onboard-r))
+  );
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+}
+
+#onboard[hidden]:not(.is-closing) {
+  display: none !important;
+}
+
+#onboard.is-closing {
+  display: flex !important;
+}
+
+#onboard > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+#onboard > header button {
+  border: none;
+  background: transparent;
+  font-size: 1.35rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+}
+
+#onboard > div {
+  padding: 1rem;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  flex: 1;
+  min-height: 0;
+}
+
+#cards-stage {
+  position: relative;
+  margin: 0;
+  padding: 0.65rem;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+#cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: 1fr;
+  gap: 0.75rem;
+  text-align: left;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  align-items: stretch;
+}
+
+/* Tall pane cards — fill stage height */
+#cards > article {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 0.85rem;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  background: var(--surface);
+  overflow: hidden;
+  transition:
+    background 0.45s ease,
+    filter 0.55s ease,
+    opacity 0.45s ease,
+    box-shadow 0.25s ease,
+    transform 0.12s ease;
+}
+
+#cards > article:nth-child(1) {
+  background: var(--chrome-find);
+}
+#cards > article:nth-child(2) {
+  background: var(--chrome-read);
+}
+#cards > article:nth-child(3) {
+  background: var(--chrome-consult);
+}
+#cards > article:nth-child(4) {
+  background: var(--chrome-annotate);
+}
+
+#cards > article.out {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+
+.onboard-card-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
+}
+
+.onboard-card-head > [data-icon],
+.onboard-card-head > svg {
+  width: 1.35rem;
+  height: 1.35rem;
+  flex-shrink: 0;
+  color: var(--fg);
+  opacity: 0.85;
+  transition:
+    opacity 0.35s ease,
+    width 0.35s ease,
+    height 0.35s ease;
+}
+
+.onboard-card-head strong {
+  font-size: 1rem;
+  color: var(--fg);
+  transition:
+    opacity 0.35s ease,
+    font-size 0.35s ease;
+}
+
+.onboard-card-head > span {
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.35;
+  /* Keep description blocks the same visual height across panels */
+  min-height: calc(1.35em * 2);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  transition:
+    opacity 0.35s ease,
+    font-size 0.35s ease;
+}
+
+/* Viewport: head centered mid-card, 2× title, no filler */
+#onboard[data-step="where"] #cards > article {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+#onboard[data-step="where"] .onboard-card-head {
+  align-items: center;
+}
+
+#onboard[data-step="where"] .onboard-card-head > [data-icon],
+#onboard[data-step="where"] .onboard-card-head > svg {
+  /* 2× base (1.35rem) */
+  width: 2.7rem;
+  height: 2.7rem;
+}
+
+#onboard[data-step="where"] .onboard-card-head > [data-icon] svg {
+  width: 100%;
+  height: 100%;
+}
+
+#onboard[data-step="where"] .onboard-card-head strong {
+  font-size: 2rem;
+}
+
+#onboard[data-step="where"] .onboard-card-head > span {
+  font-size: 1rem;
+  max-width: 18ch;
+  min-height: calc(1.35em * 2);
+}
+
+#onboard[data-step="where"] .onboard-filler {
+  display: none !important;
+}
+
+/* How to: mimic reader pane titles — top bar, title right-aligned */
+#onboard[data-step="how"] #cards > article {
+  justify-content: flex-start;
+  align-items: stretch;
+  text-align: left;
+  gap: 0;
+}
+
+#onboard[data-step="how"] .onboard-card-head {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  text-align: right;
+  flex-shrink: 0;
+  min-height: 2.5rem;
+  margin: -0.15rem -0.15rem 0;
+  padding: 0.35rem 0.85rem;
+  border-bottom: 1px solid var(--border);
+  gap: 0.35rem;
+}
+
+#onboard[data-step="how"] .onboard-card-head > [data-icon],
+#onboard[data-step="how"] .onboard-card-head > svg {
+  display: none !important;
+}
+
+#onboard[data-step="how"] .onboard-card-head > span {
+  display: none !important;
+}
+
+#onboard[data-step="how"] .onboard-card-head strong {
+  margin-left: auto;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+#onboard[data-step="how"] #cards > article[data-card="1"] .onboard-card-head strong {
+  color: var(--accent-find);
+}
+#onboard[data-step="how"] #cards > article[data-card="2"] .onboard-card-head strong {
+  color: var(--accent-read);
+}
+#onboard[data-step="how"] #cards > article[data-card="3"] .onboard-card-head strong {
+  color: var(--accent-consult);
+}
+#onboard[data-step="how"] #cards > article[data-card="4"] .onboard-card-head strong {
+  color: var(--accent-annotate);
+}
+
+#onboard[data-step="how"] .onboard-filler {
+  display: block;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin-top: 0.65rem;
+  padding: 0 0.15rem;
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--fg);
+}
+
+#onboard[data-step="how"] .onboard-filler-label {
+  font-size: 0.78rem;
+}
+
+#onboard[data-step="how"] .onboard-ipsum-article h4 {
+  font-size: 1.05rem;
+}
+
+#onboard[data-step="how"] .onboard-note strong {
+  font-size: 0.95rem;
+}
+
+.onboard-filler-label {
+  margin: 0 0 0.35rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.onboard-toc {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.onboard-toc li {
+  color: var(--fg);
+}
+
+.onboard-lorem {
+  margin: 0;
+  color: var(--fg);
+}
+
+/* Mock interactive targets — panels are not buttons */
+.onboard-mock-hit {
+  border-radius: 3px;
+  transition:
+    background 0.15s ease,
+    box-shadow 0.15s ease,
+    color 0.15s ease;
+}
+
+.onboard-mock-link {
+  color: var(--accent-read, #1155cc);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: inherit;
+  font: inherit;
+}
+
+.onboard-mock-select {
+  border-radius: 2px;
+}
+
+.onboard-mock-prov-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 0.55rem;
+}
+
+.onboard-mock-provider {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.85em;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--fg);
+}
+
+.onboard-mock-provider.is-idle {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.onboard-mock-hit.is-click {
+  box-shadow: 0 0 0 2px var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.onboard-mock-select.is-selected {
+  background: #ffe066;
+  color: #111;
+  box-shadow: none;
+}
+
+a.onboard-mock-link {
+  pointer-events: none; /* animation-only; no real navigation */
+}
+
+.onboard-ipsum-article {
+  margin: 0;
+  padding: 0.5rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+}
+
+.onboard-ipsum-article h4 {
+  margin: 0 0 0.35rem;
+  font-size: 0.85rem;
+}
+
+.onboard-ipsum-article p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.onboard-note {
+  margin: 0;
+  padding: 0.5rem 0.55rem;
+  border-left: 3px solid var(--accent-annotate, #7f6000);
+  background: color-mix(in srgb, var(--chrome-annotate) 55%, var(--surface));
+  border-radius: 0 8px 8px 0;
+}
+
+.onboard-note strong {
+  display: block;
+  font-size: 0.8rem;
+  margin-bottom: 0.25rem;
+}
+
+.onboard-note p {
+  margin: 0;
+  color: var(--fg);
+}
+
+/* How mode: outline may highlight a column; hide Device labels on that frame */
+#onboard[data-step="how"] #viewport-frame.is-how-outline #viewport-label-top,
+#onboard[data-step="how"] #viewport-frame.is-how-outline #viewport-label-device {
+  display: none !important;
+}
+
+/* Slightly softer walk between How-to columns */
+#onboard[data-step="how"] #viewport-frame.is-how-outline {
+  transition:
+    top 0.75s cubic-bezier(0.4, 0, 0.2, 1),
+    left 0.75s cubic-bezier(0.4, 0, 0.2, 1),
+    width 0.75s cubic-bezier(0.4, 0, 0.2, 1),
+    height 0.75s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.35s ease;
+}
+
+#onboard[data-step="where"] #how-cursor {
+  display: none !important;
+}
+
+#cards > article.is-blank {
+  background: color-mix(in srgb, var(--pane-aux, #eee) 70%, #bbb) !important;
+  border-color: var(--border);
+  filter: grayscale(1);
+}
+
+#cards > article.is-blank .onboard-card-head,
+#cards > article.is-blank .onboard-filler {
+  opacity: 0;
+}
+
+#cards > article.is-lit {
+  filter: none;
+}
+
+#cards > article.is-lit .onboard-card-head,
+#cards > article.is-lit .onboard-filler {
+  opacity: 1;
+}
+
+#cards > article[data-card="1"].is-lit {
+  background: var(--chrome-find) !important;
+}
+#cards > article[data-card="2"].is-lit {
+  background: var(--chrome-read) !important;
+}
+#cards > article[data-card="3"].is-lit {
+  background: var(--chrome-consult) !important;
+}
+#cards > article[data-card="4"].is-lit {
+  background: var(--chrome-annotate) !important;
+}
+
+/* Panel itself is never the click chrome — hits use .onboard-mock-hit.is-click */
+
+#viewport-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  box-sizing: border-box;
+  border: 2px solid var(--accent);
+  border-radius: 14px;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transition:
+    top 0.65s cubic-bezier(0.4, 0, 0.2, 1),
+    left 0.65s cubic-bezier(0.4, 0, 0.2, 1),
+    width 0.65s cubic-bezier(0.4, 0, 0.2, 1),
+    height 0.65s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.25s ease;
+}
+
+#viewport-frame.is-on {
+  opacity: 1;
+}
+
+/* Tablet/Mobile blocked: keep outline, warn color, cards inside stay greyed via .out */
+#viewport-frame.is-blocked {
+  border-style: dashed;
+  border-color: #b45309;
+  background: color-mix(in srgb, #b45309 8%, transparent);
+}
+
+#viewport-frame.is-blocked #viewport-label-top,
+#viewport-frame.is-blocked #viewport-label-device {
+  color: #92400e;
+  background: var(--surface);
+}
+
+html[data-theme="dark"] #viewport-frame.is-blocked {
+  border-color: #fbbf24;
+  background: color-mix(in srgb, #fbbf24 10%, transparent);
+}
+
+html[data-theme="dark"] #viewport-frame.is-blocked #viewport-label-top,
+html[data-theme="dark"] #viewport-frame.is-blocked #viewport-label-device {
+  color: #fbbf24;
+}
+
+/* First Desktop snap: no tween from 0×0 (that looked like a hung misaligned frame) */
+#viewport-frame.no-motion {
+  transition: opacity 0.2s ease !important;
+}
+
+/* Legacy full-stage block cue — unused; kept hidden */
+.viewport-blocked {
+  display: none !important;
+}
+
+#viewport-label-top,
+#viewport-label-device {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 0.45rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--surface);
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+#viewport-label-top {
+  top: -0.7rem;
+}
+
+#viewport-label-device {
+  bottom: -0.7rem;
+  top: auto;
+}
+
+.how-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  width: 32px;
+  height: 32px;
+  pointer-events: none;
+  color: #111;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+  transition:
+    top 0.69s cubic-bezier(0.4, 0, 0.2, 1),
+    left 0.69s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.15s ease;
+  transform: translate(-4px, -2px);
+}
+
+.how-cursor[hidden] {
+  display: none !important;
+}
+
+.how-cursor.is-press {
+  transform: translate(-4px, -2px) scale(0.82);
+}
+
+.how-cursor-glyph {
+  display: block;
+}
+
+.how-cursor[data-mode="pointer"] .how-cursor-link,
+.how-cursor[data-mode="pointer"] .how-cursor-text,
+.how-cursor[data-mode="link"] .how-cursor-pointer,
+.how-cursor[data-mode="link"] .how-cursor-text,
+.how-cursor[data-mode="text"] .how-cursor-pointer,
+.how-cursor[data-mode="text"] .how-cursor-link {
+  display: none !important;
+}
+
+.how-cursor[data-mode="link"] .how-cursor-link,
+.how-cursor[data-mode="text"] .how-cursor-text,
+.how-cursor[data-mode="pointer"] .how-cursor-pointer {
+  display: block !important;
+}
+
+/* Text cursor: center the I-beam on the target */
+.how-cursor[data-mode="text"] {
+  transform: translate(-10px, -14px);
+}
+
+.how-cursor[data-mode="text"].is-press {
+  transform: translate(-10px, -14px) scale(0.85);
+}
+
+.onboard-caption {
+  margin: 0;
+  padding: 0.35rem 0.75rem 0.15rem;
+  min-height: 2.6em;
+  text-align: center;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--fg);
+  flex-shrink: 0;
+}
+
+.onboard-footer {
+  /* Persist left · transport centered · Enter extreme right */
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.onboard-persist {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.88rem;
+  cursor: pointer;
+  user-select: none;
+  justify-self: start;
+  grid-column: 1;
+}
+
+.onboard-footer-center {
+  grid-column: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  justify-self: center;
+}
+
+.onboard-enter {
+  grid-column: 3;
+  justify-self: end;
+  border: none;
+  border-radius: 999px;
+  padding: 0.55rem 1.25rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: var(--go);
+  color: var(--go-fg);
+  cursor: pointer;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.onboard-enter:hover {
+  filter: brightness(1.08);
+}
+
+.onboard-enter:focus-visible {
+  outline: 2px solid var(--go);
+  outline-offset: 2px;
+}
+
+.onboard-mode-pill {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: visible; /* invite glow radiates past the pill */
+  background: var(--pane-aux, #f0f0f0);
+  flex-shrink: 0;
+}
+
+/* Author display would otherwise override the hidden attribute */
+.onboard-mode-pill[hidden] {
+  display: none !important;
+}
+
+.onboard-mode-pill > button {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding: 0.45rem 0.95rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+/* End caps keep pill shape when overflow is visible (for invite glow) */
+.onboard-mode-pill > button:first-child {
+  border-radius: 999px 0 0 999px;
+}
+
+.onboard-mode-pill > button:last-child {
+  border-radius: 0 999px 999px 0;
+}
+
+.onboard-mode-pill > button:only-child {
+  border-radius: 999px;
+}
+
+.onboard-mode-pill > button + button {
+  border-left: 1px solid var(--border);
+}
+
+.onboard-mode-pill > button[aria-selected="true"] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.onboard-mode-pill > button:hover:not([aria-selected="true"]) {
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
+  color: var(--fg);
+}
+
+/* After Device plays once — orange glow radiates around How to (button look unchanged) */
+#onboard-mode-how.is-invite {
+  position: relative;
+  z-index: 1;
+  overflow: visible;
+}
+
+#onboard-mode-how.is-invite::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit; /* follows :last-child pill cap */
+  pointer-events: none;
+  z-index: -1;
+  background: transparent;
+  box-shadow: 0 0 0 0 rgba(230, 126, 0, 0.7);
+  animation: onboard-how-invite-glow 0.9s ease-out 3;
+}
+
+#onboard-mode-how.is-invite[aria-selected="true"]::after {
+  animation: none;
+  opacity: 0;
+}
+
+@keyframes onboard-how-invite-glow {
+  0% {
+    box-shadow:
+      0 0 0 0 rgba(230, 126, 0, 0.85),
+      0 0 8px 2px rgba(255, 152, 0, 0.55);
+    opacity: 1;
+  }
+  70% {
+    box-shadow:
+      0 0 0 14px rgba(230, 126, 0, 0),
+      0 0 28px 10px rgba(255, 152, 0, 0.35);
+    opacity: 0.85;
+  }
+  100% {
+    box-shadow:
+      0 0 0 22px rgba(230, 126, 0, 0),
+      0 0 36px 14px rgba(255, 152, 0, 0);
+    opacity: 0;
+  }
+}
+
+.onboard-footer-center > button {
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg);
+}
+
+.onboard-footer-center > button:hover {
+  background: color-mix(in srgb, var(--fg) 6%, var(--surface));
+}
+
+/* Neutral transport — Enter owns the green CTA */
+.onboard-footer-center #onboard-play {
+  width: 2.85rem;
+  height: 2.85rem;
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--fg);
+  position: relative;
+}
+
+.onboard-footer-center #onboard-play:hover {
+  background: color-mix(in srgb, var(--fg) 6%, var(--surface));
+  filter: none;
+}
+
+/* Active while the How-to cycle is running */
+.onboard-footer-center #onboard-play.is-playing {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.onboard-footer-center #onboard-play.is-playing:hover {
+  background: var(--accent);
+  filter: brightness(1.08);
+}
+
+/* Active while caption TTS is unmuted */
+.onboard-footer-center #onboard-mute.is-unmuted {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.onboard-footer-center #onboard-mute.is-unmuted:hover {
+  background: var(--accent);
+  filter: brightness(1.08);
+}
+
+.onboard-footer-center [data-icon],
+.onboard-footer-center svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.onboard-footer-center #onboard-play [data-icon],
+.onboard-footer-center #onboard-play svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* One glyph: pause · play · reload after cycle ends */
+.onboard-footer-center #onboard-play .onboard-ico-pause,
+.onboard-footer-center #onboard-play .onboard-ico-play,
+.onboard-footer-center #onboard-play .onboard-ico-reload {
+  display: none !important;
+}
+
+.onboard-footer-center #onboard-play.is-playing .onboard-ico-pause {
+  display: inline-flex !important;
+}
+
+.onboard-footer-center #onboard-play.is-paused .onboard-ico-play {
+  display: inline-flex !important;
+}
+
+.onboard-footer-center #onboard-play.is-reload .onboard-ico-reload {
+  display: inline-flex !important;
+}
+
+/* Mute cycles: volume-x (muted) · volume-2 (unmuted) */
+.onboard-footer-center #onboard-mute .onboard-ico-muted,
+.onboard-footer-center #onboard-mute .onboard-ico-unmuted {
+  display: none !important;
+}
+
+.onboard-footer-center #onboard-mute.is-muted .onboard-ico-muted {
+  display: inline-flex !important;
+}
+
+.onboard-footer-center #onboard-mute.is-unmuted .onboard-ico-unmuted {
+  display: inline-flex !important;
+}
+
+@media (max-width: 560px) {
+  #cards {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+
+  .onboard-footer {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 0.65rem;
+  }
+
+  .onboard-persist {
+    justify-self: center;
+    grid-column: 1;
+  }
+
+  .onboard-footer-center {
+    grid-column: 1;
+  }
+
+  .onboard-enter {
+    grid-column: 1;
+    justify-self: center;
+    min-width: 8rem;
+  }
+}
+
+/* ── Páginas toolbar: in-book links on/off ─ */
+/*
+ * In-book links toggle:
+ * ON  = inset bottom --tab-top-read (does not cover the toolbar hairline)
+ * OFF = grey inset bottom + muted label
+ */
+#reader [data-tool="read:book"] button.link-toggle {
+  background: transparent;
+  border: none !important;
+  box-shadow: inset 0 calc(-1 * var(--chrome-tab-top, 3px)) 0
+    var(--gutter, #c8c8c8);
+  box-sizing: border-box;
+  color: var(--muted);
+}
+
+#reader [data-tool="read:book"] button.link-toggle [data-icon] {
+  opacity: 0.65;
+}
+
+#reader [data-tool="read:book"] button.link-toggle:hover {
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
+}
+
+#reader [data-tool="read:book"] button.link-toggle.is-on,
+#reader [data-tool="read:book"] button.link-toggle[aria-pressed="true"] {
+  background: transparent;
+  box-shadow: inset 0 calc(-1 * var(--chrome-tab-top, 3px)) 0 var(--tab-top-read);
+  color: var(--chrome-label, var(--fg));
+}
+
+#reader [data-tool="read:book"] button.link-toggle.is-on [data-icon],
+#reader
+  [data-tool="read:book"]
+  button.link-toggle[aria-pressed="true"]
+  [data-icon] {
+  opacity: 1;
+}
+
+html[data-theme="dark"] #reader [data-tool="read:book"] button.link-toggle {
+  box-shadow: inset 0 calc(-1 * var(--chrome-tab-top, 3px)) 0 #555;
+  color: var(--muted);
+}
+
+html[data-theme="dark"]
+  #reader
+  [data-tool="read:book"]
+  button.link-toggle.is-on,
+html[data-theme="dark"]
+  #reader
+  [data-tool="read:book"]
+  button.link-toggle[aria-pressed="true"] {
+  box-shadow: inset 0 calc(-1 * var(--chrome-tab-top, 3px)) 0 var(--tab-top-read);
+  color: var(--chrome-label, var(--fg));
+}
+
+/* Consult links suppressed by Páginas Links (stamped inject + hardcoded href) */
+#book a.link-hidden,
+#book a.link-hidden[data-link-provider],
+#book a.link-hidden[data-doutrina-link] {
+  color: inherit !important;
+  text-decoration: none !important;
+  border: none !important;
+  background: none !important;
+  cursor: text !important;
+  pointer-events: none !important;
+  font-weight: inherit;
+}
+
+#book a.link-hidden::after {
+  display: none !important;
+}
+
+/* Hard “reduced study” gate removed — phone folds Consulte as overlay (≤920).
+ * Size handicaps (PDF / video / slim providers) are JS `data-size-off` + hidden. */
