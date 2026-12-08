@@ -1,1 +1,11 @@
-PLACEHOLDER_FULL_CONTENT
+@font-face { font-family: "Martian Mono"; src: url("/fonts/MartianMono-Condensed[wght].woff2") format("woff2"); font-weight: 100 800; font-style: normal; font-display: swap; }
+/*
+  librus-shell — light/dark, 4 panes → 1.
+  Classes for state only: .on .overlay
+  Structure: IDs + data-* + elements.
+*/
+
+:root {
+  --safe-top: 0px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
